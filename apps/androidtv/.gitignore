@@ -1,0 +1,8 @@
+.gradle
+.kotlin
+build
+local.properties
+# Signing: the key and its passwords stay out of the repository (README.md).
+keystore.properties
+*.jks
+*.keystore

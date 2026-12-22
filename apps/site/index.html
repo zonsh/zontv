@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!--@head ZonTV: your Jellyfin, made for the sofa | A free, open-source way to watch your own Jellyfin library: large artwork, a layout made for the remote, in the browser and on LG TVs. Runs next to your server with Docker.-->
+    <link rel="preload" as="image" type="image/avif" href="./art/room.avif" imagesrcset="./art/room-small.avif 1100w, ./art/room.avif 1920w, ./art/room-large.avif 2880w" imagesizes="100vw" fetchpriority="high" />
+  </head>
+  <body>
+    <!--@nav-->
+    <main id="main">
+      <section class="screen" data-shows="pitch" aria-label="ZonTV">
+        <div class="stage-art" aria-hidden="true">
+          <div class="layer" data-on data-room><img src="./art/room.avif" srcset="./art/room-small.avif 1100w, ./art/room.avif 1920w, ./art/room-large.avif 2880w" sizes="100vw" alt="" width="1920" height="1080" fetchpriority="high" /></div>
+        </div>
+        <div class="stage-shade" aria-hidden="true"></div>
+        <div class="told">
+          <div class="pitch">
+            <h1>Your Jellyfin, made for the sofa.</h1>
+            <p class="facts"><span>Free</span><span>Open source</span><!--@if released--><span>Web and LG TV today</span><!--@else--><span>First release in preparation</span><!--@end--></p>
+            <p class="story">A large, calm way to watch the Jellyfin library you already have. It runs next to your server, and your files stay where they are.</p>
+            <div class="buttons">
+              <a class="button lead" href="./install.html">Install ZonTV</a>
+              <a class="button" href="./apps.html">See the apps</a>
+            </div>
+            <p class="needs">Needs a Jellyfin server. Not affiliated with Jellyfin.</p>
+          </div>
+          <div class="film" data-off>
+            <p class="film-name" role="heading" aria-level="2"></p>
+            <p class="facts"></p>
+            <p class="story" id="film-story"></p>
+            <div class="buttons">
+              <a class="button lead film-page" target="_blank" rel="noopener" aria-describedby="film-story">Watch the film<!--@icon arrow-up-right--></a>
+              <button type="button" class="button film-back" aria-label="Back to the films">Back</button>
+            </div>
+            <p class="needs made"></p>
+          </div>
+        </div>
+        <div class="shelf">
+          <div class="shelf-top">
+            <h2>Try it with these open films</h2>
+            <p class="keys" hidden>
+              <span class="keys-press"><kbd><!--@icon arrow-left--></kbd><kbd><!--@icon arrow-right--></kbd> to move</span>
+              <span class="keys-press"><kbd>Enter</kbd> to open</span>
+              <span class="keys-press"><kbd>Esc</kbd> to go back</span>
+              <span class="keys-touch">Swipe the row. Tap a film.</span>
+            </p>
+          </div>
+          <div class="shelf-window">
+            <ul class="cards">
+            <!--@cards-->
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section remote">
+        <h2>Everything answers to four arrows and OK.</h2>
+        <figure class="shot loop" data-loop>
+          <picture>
+            <source media="(max-width: 760px)" srcset="./art/shot-tv-home-phone.avif" width="840" height="630" />
+            <img src="./art/shot-tv-home.avif" srcset="./art/shot-tv-home-small.avif 960w, ./art/shot-tv-home.avif 1600w" sizes="(max-width: 1020px) 100vw, 64vw" alt="ZonTV’s home screen on a television: one film’s artwork fills the screen, its title and story stand on the left, and a row of films runs along the bottom with one card raised and ringed in white." width="1600" height="900" loading="lazy" decoding="async" />
+          </picture>
+          <video muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+          <button type="button" class="loop-button" hidden><span class="loop-pause"><!--@icon pause--></span><span class="loop-play"><!--@icon play--></span><span class="loop-word">Pause</span></button>
+        </figure>
+        <ul class="told-by">
+          <li><strong>The row slides, your eye stays put.</strong>The next film comes to where you’re already looking.</li>
+          <li><strong>The title above follows along.</strong>Its artwork fills the screen as you rest on it.</li>
+          <li><strong>Back returns you to the card you left.</strong>Not to the top of the page.</li>
+        </ul>
+      </section>
+
+      <section class="section people">
+        <h2>Made for the people you share it with.</h2>
+        <p class="lead-text">Everyone has their own profile, list and place in every show. A PIN keeps children out of yours. On the TV nobody has to type a password with the remote: scan the code with a phone, confirm it, done.</p>
+        <p class="server-line">On the server they are the Jellyfin accounts you already have. Signing in by phone uses Jellyfin’s Quick Connect, so leave that switched on.</p>
+        <figure class="faces"><img src="./art/shot-profiles.avif" alt="Five profiles in ZonTV, Mira, Theo, Nora, Sam and Ida, each with a character from one of the films as its picture. Nora is ringed in white." width="1640" height="390" loading="lazy" decoding="async" /></figure>
+      </section>
+
+      <section class="section details">
+        <h2>The small things, handled.</h2>
+        <figure class="detail detail-skip">
+          <div class="shot"><img src="./art/shot-skip.avif" alt="A snowy cliff above the sea, a llama at its edge. In the corner of the picture, a button: Skip intro." width="1180" height="664" loading="lazy" decoding="async" /></div>
+          <figcaption><strong>Skip the intro</strong>Where your server knows where it is, for example from the Intro Skipper plugin.</figcaption>
+        </figure>
+        <figure class="detail detail-next">
+          <div class="shot"><img src="./art/shot-next.avif" alt="A llama at a fence in the desert. In the corner, a button, Next episode, half filled by its countdown." width="1000" height="800" loading="lazy" decoding="async" /></div>
+          <figcaption><strong>The next episode, by itself</strong>Ten seconds after the credits begin, unless you stop it. After a few in a row it asks if anyone is still there.</figcaption>
+        </figure>
+        <figure class="detail detail-menu">
+          <div class="shot"><img src="./art/shot-menu.avif" alt="A film paused at its audio and subtitle menu: English and German sound, subtitles off or in four languages." width="1220" height="780" loading="lazy" decoding="async" /></div>
+          <figcaption><strong>Your language, remembered</strong>Audio and subtitles are kept with the Jellyfin account rather than the device, so the bedroom TV knows what the living room was told.</figcaption>
+        </figure>
+        <ul class="more">
+          <li><strong>Stop on the TV, carry on in the browser.</strong> Progress is Jellyfin’s own, so your other Jellyfin apps know it too.</li>
+          <li><strong>Watch together from two places.</strong> Send a link, and play, pause and seek count for everyone, through Jellyfin’s SyncPlay.</li>
+          <li><strong>In English and German.</strong> Each profile picks its own. Titles and stories come as your libraries have them.</li>
+        </ul>
+      </section>
+
+      <section class="section stays">
+        <div>
+          <h2>Your server stays yours.</h2>
+          <p class="lead-text">ZonTV signs in with the accounts you already have. Jellyfin keeps the library, the users and the transcoding.</p>
+          <p class="lead-text">Take ZonTV away again and your library is as it was, apart from what people watched and saved.</p>
+          <p class="server-line">No telemetry. What ZonTV asks of other services is off until you turn it on.</p>
+        </div>
+        <svg class="path path-wide" viewBox="0 0 760 270" fill="none" stroke="currentColor" stroke-width="1.5" role="img" aria-label="Your TV and browser talk to ZonTV, and ZonTV talks to your Jellyfin server.">
+          <rect x="21" y="40" width="150" height="88" rx="8" />
+          <path d="M66 143h60" stroke-linecap="round" />
+          <path d="M56 188h80a6 6 0 0 1 6 6v36H50v-36a6 6 0 0 1 6-6ZM36 240h120" stroke-linecap="round" />
+          <g stroke-opacity=".45"><path d="M186 84h72c22 0 22 46 44 46h20" /><path d="M172 212h86c22 0 22-68 44-68h20" /><path d="M450 137h120" /></g>
+          <circle cx="386" cy="137" r="62" stroke-opacity=".9" />
+          <svg x="358" y="109" width="56" height="56" viewBox="3 3 26 26" fill="currentColor" stroke="none"><path transform="translate(.7 0)" d="M26.334 9.9A12 12 0 0 0 16.207 4.002A9.312 9.312 0 0 1 24 9.9L26.334 9.9Z"/><path transform="translate(.7 0)" d="M10.185 5.503A12 12 0 0 0 5.666 9.9L6.639 9.9A9.312 9.312 0 0 1 10.185 5.503Z"/><path transform="translate(-.9 0)" d="M26.954 11.1A12 12 0 0 1 27.949 14.9L24.488 14.9A9.312 9.312 0 0 0 24.375 11.1L26.954 11.1Z"/><path transform="translate(-.9 0)" d="M4.051 14.9A12 12 0 0 1 5.046 11.1L6.264 11.1A9.312 9.312 0 0 0 6.151 14.9L4.051 14.9Z"/><path transform="translate(.9 0)" d="M28 16.1A12 12 0 0 1 27.349 19.9L21.86 19.9A9.312 9.312 0 0 0 24.192 16.1L28 16.1Z"/><path transform="translate(.9 0)" d="M4.651 19.9A12 12 0 0 1 4 16.1L6.448 16.1A9.312 9.312 0 0 0 8.779 19.9L4.651 19.9Z"/><path transform="translate(-.3 0)" d="M26.862 21.1A12 12 0 0 1 5.138 21.1L10.277 21.1A9.312 9.312 0 0 0 20.362 21.1L26.862 21.1Z"/></svg>
+          <rect x="586" y="84" width="150" height="30" rx="7" /><rect x="586" y="122" width="150" height="30" rx="7" /><rect x="586" y="160" width="150" height="30" rx="7" />
+          <path d="M602 99h.01M602 137h.01M602 175h.01" stroke-width="5" stroke-linecap="round" />
+          <g stroke="none"><text x="96" y="24">Your screens</text><text x="386" y="226">ZonTV</text><text class="sub" x="386" y="248">one container</text><text x="661" y="226">Your Jellyfin</text><text class="sub" x="661" y="248">as it is</text></g>
+        </svg>
+        <svg class="path path-tall" viewBox="0 0 330 470" fill="none" stroke="currentColor" stroke-width="1.5" role="img" aria-label="Your TV and browser talk to ZonTV, and ZonTV talks to your Jellyfin server.">
+          <rect x="11" y="12" width="118" height="70" rx="7" /><path d="M46 94h48" stroke-linecap="round" />
+          <g stroke-opacity=".45"><path d="M70 110v54" /><path d="M70 288v54" /></g>
+          <circle cx="70" cy="226" r="50" stroke-opacity=".9" />
+          <svg x="47" y="203" width="46" height="46" viewBox="3 3 26 26" fill="currentColor" stroke="none"><path transform="translate(.7 0)" d="M26.334 9.9A12 12 0 0 0 16.207 4.002A9.312 9.312 0 0 1 24 9.9L26.334 9.9Z"/><path transform="translate(.7 0)" d="M10.185 5.503A12 12 0 0 0 5.666 9.9L6.639 9.9A9.312 9.312 0 0 1 10.185 5.503Z"/><path transform="translate(-.9 0)" d="M26.954 11.1A12 12 0 0 1 27.949 14.9L24.488 14.9A9.312 9.312 0 0 0 24.375 11.1L26.954 11.1Z"/><path transform="translate(-.9 0)" d="M4.051 14.9A12 12 0 0 1 5.046 11.1L6.264 11.1A9.312 9.312 0 0 0 6.151 14.9L4.051 14.9Z"/><path transform="translate(.9 0)" d="M28 16.1A12 12 0 0 1 27.349 19.9L21.86 19.9A9.312 9.312 0 0 0 24.192 16.1L28 16.1Z"/><path transform="translate(.9 0)" d="M4.651 19.9A12 12 0 0 1 4 16.1L6.448 16.1A9.312 9.312 0 0 0 8.779 19.9L4.651 19.9Z"/><path transform="translate(-.3 0)" d="M26.862 21.1A12 12 0 0 1 5.138 21.1L10.277 21.1A9.312 9.312 0 0 0 20.362 21.1L26.862 21.1Z"/></svg>
+          <rect x="11" y="358" width="118" height="26" rx="6" /><rect x="11" y="391" width="118" height="26" rx="6" /><rect x="11" y="424" width="118" height="26" rx="6" />
+          <path d="M26 371h.01M26 404h.01M26 437h.01" stroke-width="5" stroke-linecap="round" />
+          <g stroke="none"><text x="160" y="46">Your screens</text><text class="sub" x="160" y="69">TV, browser, phone</text><text x="160" y="222">ZonTV</text><text class="sub" x="160" y="245">one container</text><text x="160" y="400">Your Jellyfin</text><text class="sub" x="160" y="423">as it is</text></g>
+        </svg>
+      </section>
+
+      <section class="section">
+        <h2>Where it runs.</h2>
+        <ul class="runs">
+          <li><a href="./apps.html#web"><b>Web browser</b><span><!--@if released-->Ready<!--@else-->Works, comes with the first release<!--@end--></span><!--@icon chevron-right--></a></li>
+          <li><a href="./apps.html#lg"><b>LG TV (webOS)</b><span><!--@if released-->Ready, through LG’s developer mode<!--@else-->Works, comes with the first release<!--@end--></span><!--@icon chevron-right--></a></li>
+          <li class="later"><a href="./apps.html#iphone"><b>iPhone</b><span>In progress: runs in Apple’s simulator</span><!--@icon chevron-right--></a></li>
+          <li class="later"><a href="./apps.html#ipad"><b>iPad</b><span>In progress, with the iPhone app</span><!--@icon chevron-right--></a></li>
+          <li class="later"><a href="./apps.html#android-phone"><b>Android phone</b><span>In progress</span><!--@icon chevron-right--></a></li>
+          <li class="later"><a href="./apps.html#android-tablet"><b>Android tablet</b><span>In progress, with the phone app</span><!--@icon chevron-right--></a></li>
+          <li class="later"><a href="./apps.html#mac"><b>Mac</b><span>In progress: a first version runs</span><!--@icon chevron-right--></a></li>
+          <li class="later"><a href="./apps.html#windows"><b>Windows</b><span>In progress: built, not tried on Windows yet</span><!--@icon chevron-right--></a></li>
+          <li class="later"><a href="./apps.html#linux"><b>Linux</b><span>In progress: a first version runs</span><!--@icon chevron-right--></a></li>
+          <li class="later"><a href="./apps.html#apple-tv"><b>Apple TV</b><span>In progress: runs in Apple’s simulator</span><!--@icon chevron-right--></a></li>
+          <li class="later"><a href="./apps.html#fire-tv"><b>Fire TV and Android TV</b><span>In progress: runs in Google’s emulator</span><!--@icon chevron-right--></a></li>
+        </ul>
+      </section>
+
+      <section class="section one-file" data-guide="quiet">
+        <div class="one-file-room" aria-hidden="true"><img src="./art/room.avif" srcset="./art/room-small.avif 1100w, ./art/room.avif 1920w, ./art/room-large.avif 2880w" sizes="100vw" alt="" width="1920" height="1080" loading="lazy" decoding="async" /></div>
+        <div class="one-file-words">
+          <h2>On your server in one file.</h2>
+          <!--@if released-->
+          <p class="lead-text">Type your Jellyfin address into the file, copy it, start it. ZonTV opens on port {{port}} of the same machine.</p>
+          <!--@else-->
+          <p class="lead-text">Your Jellyfin address goes into the file, one command starts it, and ZonTV opens on port {{port}} of the same machine. The first release isn’t out yet; the guide shows how it will go.</p>
+          <!--@end-->
+          <p class="buttons"><a class="button lead" href="./install.html">Read the install guide</a></p>
+        </div>
+        <!--@compose-->
+      </section>
+    </main>
+    <!--@footer-->
+    <script type="module" src="./src/demo.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,68 @@
+# The packages: pnpm --filter desktop package --linux --windows --x64 --arm64   (into dist/)
+# yaml-language-server: $schema=https://raw.githubusercontent.com/electron-userland/electron-builder/master/packages/app-builder-lib/scheme.json
+appId: sh.zon.tv.desktop
+productName: ZonTV
+copyright: ZonTV, Mozilla Public License 2.0
+electronVersion: 45.8.2
+directories:
+  output: dist
+  buildResources: icons
+# The app is build/ alone: no node_modules, whatever pnpm put there.
+files:
+  - build/**
+  - package.json
+  - "!node_modules"
+extraFiles:
+  - from: ../../LICENSE
+    to: LICENSE.ZonTV.txt
+npmRebuild: false
+# The folder on Windows and the package on Debian are named after this.
+extraMetadata:
+  name: zontv
+# Chromium's own words (menus of a text field, a file dialog) in the app's two languages.
+electronLanguages: [en-US, de]
+# Nothing in the program itself that could run other code in its name.
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  grantFileProtocolExtraPrivileges: false
+artifactName: ZonTV-${version}-${os}-${arch}.${ext}
+
+win:
+  icon: icons/icon.ico
+  target: [nsis, zip]
+  artifactName: ZonTV-${version}-windows-${arch}.${ext}
+nsis:
+  # For who runs it alone: no administrator, no questions, a new version over the old one.
+  oneClick: true
+  perMachine: false
+  buildUniversalInstaller: false
+  artifactName: ZonTV-${version}-windows-${arch}-setup.${ext}
+  shortcutName: ZonTV
+  # Settings and the sign-in stay for the next time.
+  deleteAppDataOnUninstall: false
+  # Parts of a download for an updater, which there isn't.
+  differentialPackage: false
+
+linux:
+  icon: icons
+  target: [AppImage, deb]
+  category: AudioVideo;Video;Player
+  executableName: zontv
+  syncDesktopName: true
+  synopsis: Your films and shows, from your own ZonTV server
+  description: ZonTV in a window of its own. It asks for the address of your ZonTV server once.
+  maintainer: ZonTV <zontv@users.noreply.github.com>
+  desktop:
+    entry:
+      Keywords: film;movie;series;tv;jellyfin;
+      Actions: Server;
+    desktopActions:
+      Server:
+        Name: Server …
+        Exec: zontv --server-settings
+toolsets:
+  appimage: 1.0.3

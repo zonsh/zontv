@@ -1,0 +1,10 @@
+{
+  "name": "@zontv/previews",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ZonTV's preview clips: half a minute of each film and show, muted on a card or the banner as Netflix's are. Made at night, a few titles at a time.",
+  "type": "module",
+  "scripts": {
+    "run": "node previews.mjs"
+  }
+}

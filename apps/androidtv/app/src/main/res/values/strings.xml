@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">ZonTV</string>
+
+    <string name="address_title">Where is your ZonTV?</string>
+    <string name="address_lead">Enter the address you open ZonTV with in a browser. At home that is often a number and a port, such as 192.168.0.10:3019.</string>
+    <string name="address_label">Address</string>
+    <string name="address_connect">Connect</string>
+    <string name="address_cancel">Cancel</string>
+    <string name="address_checking">Looking for ZonTV at %s …</string>
+
+    <string name="bad_empty">Enter an address first.</string>
+    <string name="bad_scheme">Only addresses with http:// or https:// work.</string>
+    <string name="bad_login">Leave the name and password out of the address. You sign in once ZonTV is open.</string>
+    <string name="bad_port">The port after the colon must be a number from 1 to 65535.</string>
+    <string name="bad_host">That isn’t an address. It looks like 192.168.0.10:3019 or tv.example.com.</string>
+
+    <string name="fail_unknown_host">No device is called %s here. Check the spelling, or try its IP address.</string>
+    <string name="fail_unreachable">Nothing answers at %s. Is the server on, and this TV in the same network? Is the port right?</string>
+    <string name="fail_timeout">%s takes too long to answer. Is the server on, and this TV in the same network?</string>
+    <string name="fail_certificate">%s has no certificate this TV trusts, so the connection isn’t safe. At home, http:// in front of the address may work.</string>
+    <string name="fail_https">No secure connection to %s. If the server only speaks plain http, put http:// in front of the address.</string>
+    <string name="fail_status">%1$s answers with an error (%2$d). ZonTV may be starting or stopped there.</string>
+    <string name="fail_redirects">%s keeps sending on to other addresses. Enter the one ZonTV opens at in the end.</string>
+    <string name="fail_not_zontv">Something answers at %s, but it isn’t ZonTV. Is the port right?</string>
+    <string name="fail_jellyfin">That is Jellyfin itself. ZonTV runs beside it, at an address or port of its own: enter that one.</string>
+
+    <string name="problem_title">ZonTV isn’t there right now</string>
+    <string name="problem_unreachable">No answer from %s. The app keeps trying.</string>
+    <string name="problem_status">%1$s answers with an error (%2$d). The app keeps trying.</string>
+    <string name="problem_certificate">The certificate of %s isn’t valid, so the app doesn’t open it.</string>
+    <string name="problem_moved">%1$s sends on to %2$s. The app stays with the address you gave it; change it if ZonTV has moved.</string>
+    <string name="problem_crashed">ZonTV stopped several times in a row. This device may be short of memory; restarting it can help.</string>
+    <string name="old_title">This TV’s web engine is too old</string>
+    <string name="old_text">ZonTV needs version %1$d of the web view (Chromium), this device has %2$d. Look for a system update, or for “WebView” in the app store. You can try it anyway, but it may look broken.</string>
+    <string name="none_title">This TV has no web view</string>
+    <string name="none_text">ZonTV is shown by the system’s web view, which is missing or being updated. Try again in a few minutes.</string>
+    <string name="retry">Try again</string>
+    <string name="continue_anyway">Try it anyway</string>
+    <string name="change_address">Change address</string>
+    <string name="leave">Leave</string>
+    <string name="reload">Reload ZonTV</string>
+    <string name="stay">Back</string>
+</resources>

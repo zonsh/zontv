@@ -1,0 +1,5 @@
+node_modules
+build
+buildinfo.json
+# Amazon's packages are only for who agreed to its licence, so what npm resolved isn't kept until then.
+package-lock.json

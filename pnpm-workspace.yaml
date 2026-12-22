@@ -1,0 +1,25 @@
+packages:
+  - "apps/*"
+  # Built with Amazon's tools and npm, and its packages come under Amazon's own licence: only for who agreed to it.
+  - "!apps/vega"
+  - "packages/*"
+minimumReleaseAgeExclude:
+  - "@zonsh/ui@0.9.0 || 0.10.0"
+  # Pinned to what zon/ui native itself uses.
+  - "@json-render/core@0.23.2"
+  - "@json-render/react-native@0.23.2"
+  - "@zonsh/design@0.10.0"
+  - "@zonsh/ui-native@0.3.0"
+  - "licht@0.3.0"
+allowBuilds:
+  # Its install script only saves a few milliseconds a start; the binary comes as a package.
+  esbuild: false
+  # For Squirrel installers, which nothing here makes (apps/desktop).
+  electron-winstaller: false
+  lfa-ponyfill: false
+  # Its install script only prints a call for donations.
+  core-js: false
+overrides:
+  # Licht Sans 0.3.0 (narrower tabular figures, the variable font). @zonsh/ui 0.10 still asks for
+  # ^0.1.0: drop this once a zon/ui release carries ^0.3.0.
+  licht: 0.3.0

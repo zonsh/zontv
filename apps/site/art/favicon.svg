@@ -1,0 +1,17 @@
+<svg viewBox="3 3 26 26" xmlns="http://www.w3.org/2000/svg">
+  <!-- zon/tv's mark: the zon crescent cut level in three places, each band slipped sideways like a signal breaking up. It follows the system: ink in light mode, light in dark mode -->
+  <style>
+    .m { fill: #141414; }
+    @media (prefers-color-scheme: dark) {
+      .m { fill: #f6f6f4; }
+    }
+  </style>
+  <clipPath id="p0"><path d="M-10 -10L42 -10L42 9.9L-10 9.9Z"/></clipPath>
+  <path d="M16.209 4.002A12 12 0 1 1 10.182 5.505A9.312 9.312 0 1 0 16.209 4.002Z" clip-path="url(#p0)" class="m" transform="translate(0.7 0)"/>
+  <clipPath id="p1"><path d="M42 11.1L42 14.9L-10 14.9L-10 11.1Z"/></clipPath>
+  <path d="M16.209 4.002A12 12 0 1 1 10.182 5.505A9.312 9.312 0 1 0 16.209 4.002Z" clip-path="url(#p1)" class="m" transform="translate(-0.9 0)"/>
+  <clipPath id="p2"><path d="M42 16.1L42 19.9L-10 19.9L-10 16.1Z"/></clipPath>
+  <path d="M16.209 4.002A12 12 0 1 1 10.182 5.505A9.312 9.312 0 1 0 16.209 4.002Z" clip-path="url(#p2)" class="m" transform="translate(0.9 0)"/>
+  <clipPath id="p3"><path d="M42 21.1L42 42L-10 42L-10 21.1Z"/></clipPath>
+  <path d="M16.209 4.002A12 12 0 1 1 10.182 5.505A9.312 9.312 0 1 0 16.209 4.002Z" clip-path="url(#p3)" class="m" transform="translate(-0.3 0)"/>
+</svg>

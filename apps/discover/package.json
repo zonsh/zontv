@@ -1,0 +1,10 @@
+{
+  "name": "@zontv/discover",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ZonTV's nightly look at TMDB: what each title in the library is like, what's popular now, its themes and franchises. Writes one file the app reads.",
+  "type": "module",
+  "scripts": {
+    "run": "node discover.mjs"
+  }
+}

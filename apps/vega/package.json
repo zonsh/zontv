@@ -1,0 +1,43 @@
+{
+  "name": "zontv-vega",
+  "license": "MPL-2.0",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test src/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "start": "react-native start",
+    "build:debug": "react-native build-vega --build-type Debug",
+    "build:release": "react-native build-vega --build-type Release"
+  },
+  "dependencies": {
+    "@amazon-devices/react-native-async-storage__async-storage": "~2.1.0",
+    "@amazon-devices/react-native-kepler": "^4.0.0",
+    "@amazon-devices/webview": "^4.0.2",
+    "react": "19.2.0",
+    "react-native": "0.83.0"
+  },
+  "devDependencies": {
+    "@amazon-devices/kepler-cli-platform": "^0",
+    "@react-native-community/cli": "20.0.0",
+    "@react-native/babel-preset": "0.83.0",
+    "@react-native/metro-config": "0.83.0",
+    "@types/node": "^24.19.2",
+    "@types/react": "^19.2.0",
+    "typescript": "5.8.3"
+  },
+  "overrides": {
+    "react": "19.2.0",
+    "react-native": "0.83.0"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "kepler": {
+    "projectType": "application",
+    "appName": "zontv",
+    "targets": [
+      "tv"
+    ]
+  }
+}

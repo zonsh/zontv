@@ -1,0 +1,10 @@
+// The app's name for the system. It must be one of your own (a domain you have, backwards) before
+// you give the app to anyone: it is where macOS keeps the app's settings and sign-ins.
+APP_BUNDLE_ID = sh.zon.tv
+
+MARKETING_VERSION = 1.0.0
+CURRENT_PROJECT_VERSION = 1
+
+// Signing for others (README.md): your team's id, from a paid Apple Developer account. Empty, the
+// app is signed for this Mac only.
+DEVELOPMENT_TEAM =

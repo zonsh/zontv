@@ -1,0 +1,146 @@
+# A version tag (v1.2.3) makes a release: tests, the image for amd64 and arm64 on GitHub's own
+# registry, and a GitHub release with the bundle for plain Node, the LG app and the apps for Windows
+# and Linux (unsigned: apps/desktop/README.md says what people see).
+#
+# Switched off until the repository variable RELEASES is set to "on" (Settings, Secrets and
+# variables, Actions, Variables). It needs no secret besides GitHub's own token.
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Test and build
+    if: ${{ vars.RELEASES == 'on' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter zontv --filter "web..." --filter "@zontv/server..."
+      - run: pnpm --filter web --filter @zontv/core --filter @zontv/server typecheck
+      - run: pnpm --filter web --filter @zontv/core --filter @zontv/server test
+      - run: pnpm lint
+      - name: Build
+        run: ZONTV_COMMIT="$(git rev-parse --short HEAD)" pnpm build
+      - name: Bundle for plain Node
+        run: tar -czf "zontv-$GITHUB_REF_NAME.tar.gz" -C dist zontv
+      # Without an address: the app asks for it on the TV.
+      - name: LG app
+        run: node apps/webos/package.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: |
+            zontv-*.tar.gz
+            apps/webos/dist/*.ipk
+          if-no-files-found: error
+
+  desktop:
+    name: Windows and Linux apps
+    needs: build
+    strategy:
+      matrix:
+        include:
+          - { os: ubuntu-latest, for: linux }
+          - { os: windows-latest, for: windows }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter desktop
+      - run: pnpm --filter desktop typecheck
+      - run: pnpm --filter desktop test
+      # Both kinds of processor from one machine; the version is the tag's.
+      - name: Package
+        shell: bash
+        run: pnpm --filter desktop run package --${{ matrix.for }} --x64 --arm64 -c.extraMetadata.version="${GITHUB_REF_NAME#v}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.for }}
+          path: |
+            apps/desktop/dist/*.exe
+            apps/desktop/dist/*.zip
+            apps/desktop/dist/*.AppImage
+            apps/desktop/dist/*.deb
+          if-no-files-found: error
+
+  image:
+    name: Image
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      # The arm64 image's packages are installed under emulation; everything else is built once.
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # 1.2.3, 1.2 and latest (a pre-release such as v1.2.3-beta.1 gets only its own).
+      - uses: docker/metadata-action@v5
+        id: meta
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+      - name: Commit
+        id: commit
+        run: echo "short=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          build-args: ZONTV_COMMIT=${{ steps.commit.outputs.short }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  release:
+    name: GitHub release
+    needs: [build, desktop, image]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+          path: files
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-*
+          path: files
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          find files -type f -exec mv -n {} . \;
+          prerelease=""
+          case "$GITHUB_REF_NAME" in *-*) prerelease="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes $prerelease ./*.tar.gz ./*.ipk ./*.exe ./*.zip ./*.AppImage ./*.deb

@@ -1,0 +1,24 @@
+{
+  "name": "@zontv/core",
+  "license": "MPL-2.0",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "sideEffects": false,
+  "description": "ZonTV's shared logic: tracks, delivery, search, Continue watching, profile settings, query keys and policy, errors, artwork and the words they say.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "@jellyfin/sdk": "^1.0.2"
+  },
+  "devDependencies": {
+    "@jellyfin/sdk": "^1.0.2",
+    "typescript": "~6.0.3",
+    "vitest": "5.1.1"
+  }
+}

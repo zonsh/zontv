@@ -1,0 +1,52 @@
+# What is typed with a remote, and the addresses asked for it in turn, or !what is wrong with it.
+# Read by the tests of every app with these rules: this one's (ServerAddressTest.kt), those of the one
+# for Vega OS (apps/vega/src/address.test.ts) and of Windows and Linux (apps/desktop/test/server.test.ts).
+
+# At home, without a scheme: http first.
+192.168.0.10:3019 -> http://192.168.0.10:3019 https://192.168.0.10:3019
+nas:3019 -> http://nas:3019 https://nas:3019
+nas.local -> http://nas.local https://nas.local
+tv.fritz.box -> http://tv.fritz.box https://tv.fritz.box
+tv.home.arpa:8080 -> http://tv.home.arpa:8080 https://tv.home.arpa:8080
+100.64.1.2 -> http://100.64.1.2 https://100.64.1.2
+nas:443 -> https://nas http://nas:443
+
+# On the internet, without a scheme: https alone.
+tv.example.com -> https://tv.example.com
+tv.example.com:8443 -> https://tv.example.com:8443
+100.128.0.1 -> https://100.128.0.1
+172.32.0.1 -> https://172.32.0.1
+
+# A scheme typed is kept, slashes forgotten or not.
+http://tv.example.com -> http://tv.example.com
+https://192.168.0.10/ -> https://192.168.0.10
+http:nas:3019 -> http://nas:3019
+http:/192.168.0.10 -> http://192.168.0.10
+http://nas:80 -> http://nas
+
+# What a keyboard or a pasted page adds is dropped.
+HTTPS://TV.Example.com/browse?type=movie#top -> https://tv.example.com
+nas : 3019 -> http://nas:3019 https://nas:3019
+tv.example.com. -> https://tv.example.com
+müller.example -> https://xn--mller-kva.example
+
+# IPv6 goes in brackets.
+[fd00::1]:3019 -> http://[fd00::1]:3019 https://[fd00::1]:3019
+[2001:db8::1] -> https://[2001:db8::1]
+[nonsense] -> !HOST
+
+# Not an address.
+ftp://nas -> !SCHEME
+file:///etc/hosts -> !SCHEME
+javascript://nas -> !SCHEME
+https://me:secret@tv.example.com -> !LOGIN
+nas: -> !PORT
+nas:abc -> !PORT
+nas:0 -> !PORT
+nas:70000 -> !PORT
+https:// -> !HOST
+192.168.0 -> !HOST
+192.168.0.300 -> !HOST
+tv..example.com -> !HOST
+-tv.example.com -> !HOST
+tv_example! -> !HOST

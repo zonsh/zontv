@@ -1,0 +1,51 @@
+{
+  "expo": {
+    "name": "ZonTV",
+    "slug": "zontv-appletv",
+    "platforms": ["ios"],
+    "version": "0.1.0",
+    "scheme": "zontv",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "bundleIdentifier": "sh.zon.tv",
+      "infoPlist": {
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true,
+          "NSExceptionDomains": {
+            "lan": { "NSIncludesSubdomains": true, "NSExceptionAllowsInsecureHTTPLoads": true },
+            "home": { "NSIncludesSubdomains": true, "NSExceptionAllowsInsecureHTTPLoads": true }
+          }
+        },
+        "NSLocalNetworkUsageDescription": "ZonTV plays from your Jellyfin server at home.",
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "plugins": [
+      [
+        "@react-native-tvos/config-tv",
+        {
+          "isTV": true,
+          "tvosDeploymentTarget": "16.4",
+          "appleTVImages": {
+            "iconLayers": { "front": "./assets/tv/front-1280x768.png", "back": "./assets/tv/back-1280x768.png" },
+            "iconSmallLayers": { "front": "./assets/tv/front-400x240.png", "back": "./assets/tv/back-400x240.png" },
+            "iconSmall2xLayers": { "front": "./assets/tv/front-800x480.png", "back": "./assets/tv/back-800x480.png" },
+            "topShelf": "./assets/tv/shelf-1920x720.png",
+            "topShelf2x": "./assets/tv/shelf-3840x1440.png",
+            "topShelfWide": "./assets/tv/shelf-2320x720.png",
+            "topShelfWide2x": "./assets/tv/shelf-4640x1440.png"
+          }
+        }
+      ],
+      ["expo-build-properties", { "ios": { "deploymentTarget": "16.4" } }],
+      [
+        "expo-font",
+        { "fonts": ["./assets/fonts/LichtSerif-Light.ttf", "./assets/fonts/LichtSans-Regular.ttf", "./assets/fonts/LichtSans-Medium.ttf"] }
+      ],
+      ["expo-splash-screen", { "image": "./assets/tv/mark.png", "imageWidth": 200, "backgroundColor": "#000000", "resizeMode": "contain" }],
+      "expo-secure-store",
+      "expo-video",
+      "expo-image"
+    ]
+  }
+}

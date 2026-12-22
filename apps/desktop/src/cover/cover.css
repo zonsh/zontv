@@ -1,0 +1,86 @@
+/* The web app's look for the app's own few screens: its ground, its ink and its typefaces, the
+   measures of apps/macos (WelcomeView, CoverView, ServerForm). */
+@font-face { font-family: 'Licht Serif'; font-weight: 300; src: url('LichtSerif-Light.woff2') }
+@font-face { font-family: 'Licht Sans'; font-weight: 400; src: url('LichtSans-Regular.woff2') }
+@font-face { font-family: 'Licht Sans'; font-weight: 500; src: url('LichtSans-Medium.woff2') }
+
+:root {
+  color-scheme: dark;
+  --ground: #010101;
+  --ink: #f6f6f4;
+  --quiet: rgb(246 246 244 / 0.62);
+  --trouble: #ff8c80;
+}
+* { box-sizing: border-box; margin: 0 }
+::selection { background: rgb(246 246 244 / 0.24) }
+[hidden] { display: none !important }
+html, body { height: 100%; overflow: hidden; background: transparent }
+body { color: var(--ink); font: 400 16px/1.4 'Licht Sans', system-ui, sans-serif; user-select: none; cursor: default }
+.drag { position: fixed; inset: 0 0 auto; height: 52px; -webkit-app-region: drag }
+
+main { position: fixed; inset: 0; display: grid; place-items: center; background: var(--ground); transition: opacity 250ms ease-out, background-color 250ms ease-out }
+main[data-at='gone'] { opacity: 0 }
+main[data-at='settings']:not([data-bare]) { background: rgb(1 1 1 / 0.72) }
+
+h1 { font: 300 40px/1.15 'Licht Serif', serif; letter-spacing: -0.01em }
+h2 { font: 300 32px/1.2 'Licht Serif', serif; letter-spacing: -0.01em }
+p { color: var(--quiet); text-wrap: pretty }
+.small { font-size: 13px; line-height: 1.45 }
+svg.mark { display: block; fill: var(--ink) }
+
+.welcome { width: 480px; animation: rise 500ms ease-out }
+.welcome .mark { margin-bottom: 26px }
+.welcome h1 { margin-bottom: 10px }
+.welcome > p { margin-bottom: 32px }
+/* The large faint moon behind it. */
+.moon { position: fixed; inset: 0; display: grid; place-items: center; opacity: 0.09; pointer-events: none }
+.moon svg { width: max(min(100vw, 100vh) * 1.02, 70vh); height: auto; aspect-ratio: 1 }
+
+label { display: block; margin-bottom: 8px; font-size: 13px; color: var(--quiet) }
+.row { display: flex; align-items: center; gap: 10px }
+input {
+  flex: 1; min-width: 0; height: 44px; padding: 0 16px; border: 1px solid rgb(246 246 244 / 0.16); border-radius: 12px; outline: none;
+  background: rgb(246 246 244 / 0.07); color: var(--ink); font: inherit; user-select: text; cursor: text;
+}
+input::placeholder { color: rgb(246 246 244 / 0.32) }
+input:focus { border-color: rgb(246 246 244 / 0.55) }
+input[aria-invalid='true'] { border-color: rgb(255 140 128 / 0.8) }
+/* Its room is kept, so nothing moves when it comes. */
+.said { min-height: 62px; margin-top: 12px }
+.said strong { display: block; margin-bottom: 3px; color: var(--trouble); font: 500 14px/1.4 'Licht Sans', sans-serif }
+
+button {
+  height: 40px; padding: 0 20px; border: 0; border-radius: 999px; background: rgb(246 246 244 / 0.1); color: var(--ink);
+  font: 400 15px/1 'Licht Sans', sans-serif; white-space: nowrap; transition: background-color 120ms, opacity 120ms;
+}
+button:hover { background: rgb(246 246 244 / 0.16) }
+button.primary { min-width: 116px; background: var(--ink); color: var(--ground); font-weight: 500 }
+button.primary:hover { background: rgb(246 246 244 / 0.88) }
+button:disabled { opacity: 0.4 }
+button:focus-visible { outline: 2px solid rgb(246 246 244 / 0.7); outline-offset: 2px }
+button[aria-busy='true'] { display: grid; place-items: center }
+
+.spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentcolor; border-top-color: transparent; animation: turn 800ms linear infinite }
+
+/* A mark after a moment, for a slow connection. */
+.loading { display: grid; justify-items: center; gap: 22px; color: var(--quiet); animation: appear 400ms ease-out 800ms backwards }
+
+.notice { max-width: 520px; padding: 0 24px; display: grid; justify-items: center; text-align: center }
+.notice .mark { margin-bottom: 24px }
+.notice h2 { margin-bottom: 10px }
+.notice .row { margin-top: 28px; gap: 12px }
+.notice .small { margin-top: 24px }
+
+.settings { position: relative; width: 520px; padding: 32px; border-radius: 20px; background: #141414; animation: rise 250ms ease-out }
+.settings h2 { margin-bottom: 18px; font-size: 26px }
+.settings hr { height: 1px; margin: 14px 0; border: 0; background: rgb(246 246 244 / 0.12) }
+.settings .close { position: absolute; top: 20px; right: 20px; width: 36px; height: 36px; padding: 0; display: grid; place-items: center; background: none }
+.settings .close:hover { background: rgb(246 246 244 / 0.1) }
+
+@keyframes rise { from { opacity: 0; transform: translateY(10px) } }
+@keyframes appear { from { opacity: 0 } }
+@keyframes turn { to { transform: rotate(1turn) } }
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 1ms !important; transition-duration: 1ms !important }
+  .spinner { animation-duration: 2s !important }
+}

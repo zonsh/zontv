@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!--@head ZonTV on each screen: what is ready | ZonTV runs in the browser and on LG TVs today. Apps for iPhone, iPad, Android, Mac, Windows, Linux, Apple TV and Fire TV are in progress. What works, what doesn’t yet, and how to get each one.-->
+  </head>
+  <body>
+    <!--@nav-->
+    <main id="main" class="page">
+      <header class="page-head">
+        <h1>One ZonTV, on each screen</h1>
+        <p class="lead-text">All of them open the same ZonTV on your server, so the server comes first and each screen after it.</p>
+      </header>
+      <section class="group" aria-labelledby="ready">
+        <h2 id="ready"><!--@if released-->Ready to use<!--@else-->In the first release<!--@end--></h2>
+        <article class="device" id="web">
+          <div><div class="device-screen is-web"><span class="bar" aria-hidden="true"><i></i><i></i><i></i></span><img src="./art/shot-web-title.avif" alt="A film’s page in a browser: its artwork across the window, title, story and Play on the left, more films below." width="1400" height="788" loading="lazy" decoding="async" /></div></div>
+          <div>
+            <h3>Web browser</h3>
+            <p class="status"><!--@if released-->Ready<!--@else-->Works. Not released yet<!--@end--></p>
+            <dl>
+              <div><dt>Now</dt><dd>Everything ZonTV does, in a current Chrome, Edge, Firefox or Safari, on a computer, tablet or phone. What a browser can’t play as it is, Jellyfin converts.</dd></div>
+              <div><dt>Not yet</dt><dd>Languages other than English and German.</dd></div>
+              <div><dt>Get it</dt><dd>Nothing to install on the device. <a href="./install.html">Put ZonTV on your server</a> and open its address. On a phone, add the page to your home screen and it opens like an app. On Android that needs https: see <a href="./install.html#outside">Away from home</a>.</dd></div>
+            </dl>
+          </div>
+        </article>
+        <article class="device" id="lg">
+          <div><div class="device-screen is-tv"><img src="./art/shot-tv-home.avif" alt="ZonTV’s home screen on a television." width="1600" height="900" loading="lazy" decoding="async" /></div></div>
+          <div>
+            <h3>LG TV (webOS)</h3>
+            <p class="status"><!--@if released-->Ready, through developer mode<!--@else-->Works, through developer mode. Not released yet<!--@end--></p>
+            <dl>
+              <div><dt>Now</dt><dd>The layout made for the remote: home, films, shows, search, your list, settings and the player. Sign in with your phone.</dd></div>
+              <div><dt>Which TVs</dt><dd>Made for LG TVs from 2022 on, with webOS 22 or newer. Seen running on one of 2026; the older ones have only been tried as a browser on a computer. TVs up to 2021 are too old, and the app tells you so.</dd></div>
+              <div><dt>Not yet</dt><dd>Not in the LG store. Installed through LG’s developer mode, which lasts 50 hours at a time unless extended. Profile pictures and PINs are set on a phone or computer, and joining someone else’s watch party works only there.</dd></div>
+              <div><dt>Get it</dt><dd><a href="./install.html#lg">Install it from a computer in the same network</a>.</dd></div>
+            </dl>
+          </div>
+        </article>
+      </section>
+      <section class="group" aria-labelledby="later">
+        <h2 id="later">In progress</h2>
+        <p class="group-lead">Nothing to install yet, and no dates. This is how far each one is, and what to use until then.</p>
+        <div class="coming">
+          <article id="iphone">
+            <h3>iPhone</h3>
+            <div><p>The app signs in, shows home, search and every title, and plays most files as they are. So far it runs in Apple’s simulator. Missing: browsing by genre, settings, profiles with PINs, and watching together.</p><p><b>Until then:</b> the web version, which fits the screen and has all of that.</p></div>
+          </article>
+          <article id="ipad">
+            <h3>iPad</h3>
+            <div><p>The iPhone’s app is made to run here too. It hasn’t been tried on an iPad yet, and has no layout of its own for the larger screen.</p><p><b>Until then:</b> the web version, which fits the screen and has all of that.</p></div>
+          </article>
+          <article id="android-phone">
+            <h3>Android phone</h3>
+            <div><p>The same app as on the iPhone, with the same parts missing.</p><p><b>Until then:</b> the web version, which fits the screen and has all of that.</p></div>
+          </article>
+          <article id="android-tablet">
+            <h3>Android tablet</h3>
+            <div><p>The phone’s app, not tried on a tablet yet and without a layout of its own.</p><p><b>Until then:</b> the web version, which fits the screen and has all of that.</p></div>
+          </article>
+          <article id="mac">
+            <h3>Mac</h3>
+            <div><p>The web version in a window of its own, with the Mac’s own player: HEVC and HDR10 in MP4 files play as they are. A first version runs.</p><p><b>Until then:</b> any browser.</p></div>
+          </article>
+          <article id="windows">
+            <h3>Windows</h3>
+            <div><p>The web version in a window of its own, the same app as for Linux. It is built, but nobody has run it on Windows yet.</p><p><b>Until then:</b> the web version, which does everything here. Over https, Chrome and Edge can install it as an app with its own window.</p></div>
+          </article>
+          <article id="linux">
+            <h3>Linux</h3>
+            <div><p>The web version in a window of its own, with its own player: H.264 and AV1 play as they are, and HEVC should where the graphics card decodes it. A first version runs on Ubuntu.</p><p><b>Until then:</b> any browser. Over https, Chromium browsers can install the web version as an app with its own window.</p></div>
+          </article>
+          <article id="apple-tv">
+            <h3>Apple TV</h3>
+            <div><p>An app of its own, since Apple TV has no browser. So far it runs in Apple’s simulator, not on a real Apple TV.</p><p><b>Until then:</b> the web version in Safari on an iPhone, iPad or Mac, whose player can send the film over by AirPlay.</p></div>
+          </article>
+          <article id="fire-tv">
+            <h3>Fire TV and Android TV</h3>
+            <div><p>An app that opens the same TV layout the LG has. So far it runs in Google’s Android TV emulator, not on a real device. The newest Fire TV sticks run Amazon’s Vega OS instead of Android: the app for those is written, but hasn’t run yet.</p></div>
+          </article>
+        </div>
+      </section>
+    </main>
+    <!--@footer-->
+  </body>
+</html>

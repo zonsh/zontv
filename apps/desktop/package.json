@@ -1,0 +1,29 @@
+{
+  "name": "desktop",
+  "productName": "ZonTV",
+  "license": "MPL-2.0",
+  "private": true,
+  "version": "0.1.0",
+  "description": "ZonTV for Windows and Linux: the web app's desktop layout in a window of its own.",
+  "homepage": "https://zon.sh/tv",
+  "author": "ZonTV <https://github.com/zonsh/zontv>",
+  "type": "module",
+  "main": "build/main.cjs",
+  "desktopName": "sh.zon.tv.desktop.desktop",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/build.mjs && electron .",
+    "package": "node scripts/build.mjs && electron-builder --publish never",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"test/*.test.ts\"",
+    "e2e": "node scripts/build.mjs && node e2e/run.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "esbuild": "0.28.2",
+    "licht": "^0.3.0",
+    "typescript": "~6.0.3"
+  }
+}

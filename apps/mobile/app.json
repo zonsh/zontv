@@ -1,0 +1,118 @@
+{
+  "expo": {
+    "name": "ZonTV",
+    "slug": "zontv",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "version": "0.1.0",
+    "scheme": "zontv",
+    "orientation": "default",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#010101",
+    "icon": "./assets/icon.png",
+    "ios": {
+      "bundleIdentifier": "sh.zon.tv",
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true,
+          "NSExceptionDomains": {
+            "100.64.0.0/10": {
+              "NSExceptionAllowsInsecureHTTPLoads": true
+            },
+            "lan": {
+              "NSIncludesSubdomains": true,
+              "NSExceptionAllowsInsecureHTTPLoads": true
+            },
+            "home": {
+              "NSIncludesSubdomains": true,
+              "NSExceptionAllowsInsecureHTTPLoads": true
+            },
+            "home.arpa": {
+              "NSIncludesSubdomains": true,
+              "NSExceptionAllowsInsecureHTTPLoads": true
+            },
+            "internal": {
+              "NSIncludesSubdomains": true,
+              "NSExceptionAllowsInsecureHTTPLoads": true
+            },
+            "fritz.box": {
+              "NSIncludesSubdomains": true,
+              "NSExceptionAllowsInsecureHTTPLoads": true
+            },
+            "ts.net": {
+              "NSIncludesSubdomains": true,
+              "NSExceptionAllowsInsecureHTTPLoads": true
+            }
+          }
+        },
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "sh.zon.tv",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/mark.png",
+        "backgroundColor": "#010101"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./node_modules/@zonsh/ui-native/fonts/LichtSerif-Light.ttf",
+            "./node_modules/@zonsh/ui-native/fonts/LichtSans-Light.ttf",
+            "./node_modules/@zonsh/ui-native/fonts/LichtMono-Light.ttf",
+            "./node_modules/@zonsh/ui-native/fonts/LichtSans-Regular.ttf",
+            "./node_modules/@zonsh/ui-native/fonts/LichtSans-Medium.ttf",
+            "./node_modules/@zonsh/ui-native/fonts/LichtMono-Regular.ttf",
+            "./node_modules/@zonsh/ui-native/fonts/LichtMono-Medium.ttf"
+          ]
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/mark.png",
+          "imageWidth": 200,
+          "backgroundColor": "#010101",
+          "resizeMode": "contain"
+        }
+      ],
+      "expo-secure-store",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ],
+      [
+        "expo-libvlc-player",
+        {
+          "supportsBackgroundPlayback": true,
+          "supportsPictureInPicture": true,
+          "localNetworkPermission": "ZonTV plays from your Jellyfin server at home."
+        }
+      ],
+      [
+        "expo-screen-orientation",
+        {
+          "initialOrientation": "DEFAULT"
+        }
+      ],
+      "expo-image",
+      "expo-status-bar",
+      "./plugins/withDarkAndroid"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "tsconfigPaths": false
+    }
+  }
+}

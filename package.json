@@ -1,0 +1,17 @@
+{
+  "name": "zontv",
+  "license": "MPL-2.0",
+  "private": true,
+  "packageManager": "pnpm@12.15.0",
+  "scripts": {
+    "dev": "pnpm --filter web dev",
+    "build": "pnpm --filter web build && pnpm --filter @zontv/server build",
+    "start": "node --env-file-if-exists=.env dist/zontv/main.mjs",
+    "lint": "oxlint --deny-warnings apps/web/src apps/mobile/src apps/appletv/src apps/server apps/webos/package.mjs apps/desktop apps/vega/src apps/discover apps/previews packages/core/src apps/site/src apps/site/scripts apps/site/site.config.ts",
+    "test": "pnpm -r test && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"apps/vega/src/*.test.ts\"",
+    "typecheck": "pnpm -r typecheck"
+  },
+  "devDependencies": {
+    "oxlint": "^1.88.0"
+  }
+}

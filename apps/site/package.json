@@ -1,0 +1,23 @@
+{
+  "name": "site",
+  "license": "MPL-2.0",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node scripts/check.mjs",
+    "build:preview": "SITE_PREVIEW=1 pnpm build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "licht": "^0.3.0",
+    "licht-icons": "^0.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "typescript": "~6.0.3",
+    "vite": "^8.3.4"
+  }
+}

@@ -1,0 +1,86 @@
+# Every push and pull request: core, the web app, the server and (where it can be fetched) the mobile app
+# still type-check, pass their tests and build. The same commands run by hand from the root.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web-and-core:
+    name: Core, web and server
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      # Only core, the web app and the server (and what they depend on), and the root's oxlint: the mobile
+      # app's zon/ui native is a sibling checkout (file:../../../ui-native) that isn't here. The
+      # lockfile stays frozen.
+      - run: pnpm install --frozen-lockfile --filter zontv --filter web... --filter @zontv/server... --filter desktop
+      - name: Type-check
+        run: pnpm --filter web --filter @zontv/core --filter @zontv/server --filter desktop typecheck
+      - name: Test
+        run: pnpm --filter web --filter @zontv/core --filter @zontv/server --filter desktop test
+      # No part of the workspace (its packages need Amazon's licence); these tests need nothing but Node.
+      - name: Test the Vega app's own logic
+        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test "apps/vega/src/*.test.ts"
+      # Core, the web app and the mobile app's source: oxlint reads them without their dependencies.
+      # A warning fails it too.
+      - name: Lint
+        run: pnpm lint
+      - name: Build the web app
+        run: pnpm --filter web build
+      - name: First-load size
+        run: pnpm --filter web size
+
+  mobile:
+    name: Mobile app
+    # zon/ui native is a private repository, checked out beside this one as the app's file:
+    # dependency expects. Skipped until the repository variable UI_NATIVE_REPO (owner/name) and
+    # the secret UI_NATIVE_TOKEN (read access to it) are set, or ui-native is published.
+    if: ${{ vars.UI_NATIVE_REPO != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: zontv
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.UI_NATIVE_REPO }}
+          token: ${{ secrets.UI_NATIVE_TOKEN }}
+          path: ui-native
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: zontv/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: zontv/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+        working-directory: zontv
+      - name: Type-check
+        run: pnpm --filter mobile typecheck
+        working-directory: zontv
+      # The bundle for both platforms, as EAS would build it: catches a module that doesn't resolve.
+      - name: Bundle
+        run: pnpm --filter mobile bundle:check --output-dir "$RUNNER_TEMP/export"
+        working-directory: zontv
+      # What each platform's bundle weighs, against a budget (apps/mobile/scripts/size.mjs).
+      - name: Bundle size
+        run: pnpm --filter mobile size "$RUNNER_TEMP/export"
+        working-directory: zontv

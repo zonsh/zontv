@@ -1,0 +1,2 @@
+# Local env overrides (.env.local and the like) stay on this machine.
+*.local

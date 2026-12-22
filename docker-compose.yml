@@ -1,0 +1,40 @@
+# ZonTV beside a Jellyfin server you already have. Fill in JELLYFIN_URL, then:
+#   docker compose up -d        and open http://<this machine>:3019
+services:
+  zontv:
+    build: .
+    image: zontv
+    restart: unless-stopped
+    ports:
+      - "3019:3019"
+    environment:
+      # Jellyfin's address as seen from this container: not "localhost", but the machine's address
+      # or, in the same compose file, the service's name (http://jellyfin:8096).
+      JELLYFIN_URL: ""
+
+      # Everything below is optional: docs/configuration.md.
+
+      # Your time zone, for the nightly jobs.
+      # TZ: Europe/London
+
+      # A key from Jellyfin's Dashboard, API Keys: a faster Home and search, notices of new episodes.
+      # JELLYFIN_API_KEY: ""
+
+      # Your own free key from themoviedb.org: "Because you watched", franchises, trailers.
+      # Needs JELLYFIN_API_KEY as well.
+      # TMDB_API_KEY: ""
+      # ZONTV_LANGUAGE: en-US
+
+      # Preview clips, made at night: needs JELLYFIN_API_KEY and the media below.
+      # ZONTV_PREVIEWS_AT: "01:00"
+      # ZONTV_PREVIEWS_UNTIL: "06:00"
+      # Only where the media has another path here than in Jellyfin.
+      # ZONTV_PATH_MAP: "/data/media=/media"
+    volumes:
+      # ZonTV's own data.
+      - zontv:/data
+      # The media, read-only: only for the preview clips, best at the path Jellyfin has it at.
+      # - /path/to/media:/media:ro
+
+volumes:
+  zontv:

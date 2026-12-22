@@ -1,0 +1,15 @@
+node_modules/
+.expo/
+dist/
+ios/
+android/
+*.apk
+*.aab
+*.ipa
+.env*
+credentials.json
+*.jks
+*.p8
+*.p12
+*.mobileprovision
+expo-env.d.ts

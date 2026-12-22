@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!--@head Questions about ZonTV | What ZonTV is and isn’t: whether you need Jellyfin, what it changes on your server, what it costs, what leaves your home, and when more apps come.-->
+  </head>
+  <body>
+    <!--@nav-->
+    <main id="main" class="page">
+      <header class="page-head"><h1>Questions, answered plainly</h1></header>
+      <div class="answers">
+        <div id="jellyfin"><h2><a href="#jellyfin">Is this made by Jellyfin?</a></h2><div><p>No. ZonTV is an independent project, not affiliated with or endorsed by Jellyfin. It talks to a Jellyfin server the way any other app does. Please bring problems with ZonTV to ZonTV, not to them.</p></div></div>
+        <div id="server"><h2><a href="#server">Do I need a Jellyfin server?</a></h2><div><p>Yes. Jellyfin holds the library, the accounts and the transcoding. Without one, ZonTV has nothing to show. It is free too, and their site says how to set it up.</p></div></div>
+        <div id="films"><h2><a href="#films">Does it come with films?</a></h2><div><p>No. It shows the library on your own server. The films on this site are Blender’s open films, which anyone may share.</p></div></div>
+        <div id="invited"><h2><a href="#invited">Someone sent me here. What do I do?</a></h2><div><p>Ask whoever runs the server for two things: the address to open, and your name and password. There is nothing to install for the browser. On a phone or tablet you can add the page to your home screen; on Android it opens like an app only if the address starts with https.</p></div></div>
+        <div id="library"><h2><a href="#library">Does it change my Jellyfin library?</a></h2><div><p>It never touches your files. It does save to Jellyfin what a person does: what they watched and how far, their list, their languages, their picture and PIN.</p><p>Administrators can also correct a wrong match or change a title’s artwork from ZonTV. That is the same as doing it in Jellyfin.</p></div></div>
+        <div id="others"><h2><a href="#others">Can I keep using other Jellyfin apps?</a></h2><div><p>Yes, side by side. Progress, lists and language settings are shared, because they live in Jellyfin.</p></div></div>
+        <!--@if released--><!--@else--><div id="release"><h2><a href="#release">Can I install it today?</a></h2><div><p>Not yet. The first release is being prepared, and there is no date. The <a href="./install.html">install guide</a> already shows how it will go.</p></div></div><!--@end-->
+        <div id="cost"><h2><a href="#cost">What does it cost?</a></h2><div><p>Nothing. There is no paid version and no account with us.</p></div></div>
+        <div id="privacy"><h2><a href="#privacy">Does it send anything outside my home?</a></h2><div><p>Nothing to ZonTV’s makers. There is no telemetry.</p><p>Two things reach other services, and both are off until you turn them on. With a Jellyfin API key and your own TMDB key, the ids of your titles go to themoviedb.org for suggestions and trailers; a trailer plays from YouTube when someone opens it. Notices of new episodes go encrypted through your browser maker’s push service.</p></div></div>
+        <div id="away"><h2><a href="#away">Does it work away from home?</a></h2><div><p>Yes, through a private network such as Tailscale, or behind your own reverse proxy with https. The <a href="./install.html#outside">install guide</a> covers both.</p></div></div>
+        <div id="music"><h2><a href="#music">What can’t it do?</a></h2><div><p>Music, books, photos and live TV. Managing libraries and users stays in Jellyfin’s dashboard. ZonTV itself speaks English and German, and no other language yet.</p></div></div>
+        <div id="store"><h2><a href="#store">Why isn’t it in LG’s store?</a></h2><div><p>It hasn’t been submitted. For now it is installed through LG’s developer mode, which lasts 50 hours at a time unless you extend it. The <a href="./install.html#lg">steps are here</a>.</p></div></div>
+        <div id="when"><h2><a href="#when">When will the other apps be ready?</a></h2><div><p>There is no date. The <a href="./apps.html">Apps page</a> says what works.</p></div></div>
+        <div id="change"><h2><a href="#change">Can I change it or build on it?</a></h2><div><p>Yes. It is under the Mozilla Public License 2.0: use it, change it, ship it, also inside something closed. Changes to ZonTV’s own files stay open under the same licence.</p></div></div>
+      </div>
+    </main>
+    <!--@footer-->
+  </body>
+</html>

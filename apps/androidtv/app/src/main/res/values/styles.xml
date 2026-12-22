@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="background">#010101</color>
+    <color name="ink">#F6F6F4</color>
+    <color name="muted">#A8A8A4</color>
+    <color name="warning">#FF9C8A</color>
+
+    <style name="ZonTV" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/background</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:colorAccent">@color/ink</item>
+        <item name="android:statusBarColor">@color/background</item>
+        <item name="android:navigationBarColor">@color/background</item>
+    </style>
+
+    <style name="Heading">
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">32sp</item>
+        <item name="android:fontFamily">sans-serif-light</item>
+    </style>
+
+    <style name="Body">
+        <item name="android:textColor">@color/muted</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:lineSpacingMultiplier">1.2</item>
+    </style>
+
+    <!-- As the page's own buttons: glass, and white with dark words where the focus is. -->
+    <style name="Pill" parent="android:Widget.Material.Button.Borderless">
+        <item name="android:background">@drawable/pill</item>
+        <item name="android:textColor">@color/pill_text</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:minHeight">44dp</item>
+        <item name="android:minWidth">120dp</item>
+        <item name="android:paddingStart">26dp</item>
+        <item name="android:paddingEnd">26dp</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:focusable">true</item>
+    </style>
+</resources>

@@ -1,0 +1,445 @@
+/* The TV layout (src/tv, html.tv): read from a sofa three metres away, moved with a remote.
+   zon/ui's own density scale carries the larger type and controls (heights 46/58/70, type × 1.25),
+   so the library's parts grow together rather than one by one. */
+html.tv {
+  --density: 1.5;
+  --control-h-sm: 46px;
+  --control-h: 58px;
+  --control-h-lg: 70px;
+  --icon-button: calc(var(--control-h) - 2px);
+  --control-inset: calc(var(--control-h) - 8px);
+  /* The focus a sofa can see: thicker, and in the foreground's own white. */
+  --focus-width: 4px;
+  --tv-gutter: 80px;
+  /* The pages start lower: the menu is a bar along the top. */
+  --tv-top: 36px;
+  --cover-radius: 16px;
+  background: #000;
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+}
+html.tv body {
+  overflow: hidden;
+  padding: 0;
+}
+/* The grain over the whole screen redraws with everything that moves: a TV's graphics chip
+   can't spare that while rows slide. A plain black ground instead, as the artwork is made for. */
+html.tv::before,
+html.tv body::before {
+  display: none !important;
+}
+/* Rings come from the focus styles below, not the browser's. */
+html.tv [data-tv-focus]:focus,
+html.tv [data-tv-focus]:focus-visible {
+  outline: none;
+}
+
+/* A button with the focus turns to the foreground's white with dark text, a little larger: the
+   one thing on screen that answers OK. */
+html.tv [data-slot='button'][data-tv-focus] {
+  border-radius: 9999px;
+}
+html.tv [data-slot='button'][data-tv-focus]:focus {
+  background: var(--foreground);
+  color: var(--background);
+}
+/* Every other button is the same quiet glass, whatever its variant: on a TV only the focus is
+   lit, so two buttons never both look chosen (Play's light gradient included). */
+html.tv [data-slot='button'][data-tv-focus]:not(:focus) {
+  background: rgb(255 255 255 / 0.14);
+  color: var(--foreground);
+  border-color: transparent;
+  box-shadow: none;
+}
+html.tv [data-slot='button'][data-tv-focus]:not(:focus)::before,
+html.tv [data-slot='button'][data-tv-focus]:not(:focus)::after {
+  display: none;
+}
+html.tv [data-slot='button'][data-tv-focus]:is([data-variant='ghost'], [data-variant='link']):not(:focus) {
+  background: transparent;
+  color: var(--foreground-soft);
+}
+
+/* A card with the focus, as tvOS has it: no frame, the picture lifts towards you, with a deep
+   shadow under it and a soft light across its top. Every card's corners are round. */
+html.tv [data-tv-card]:focus {
+  z-index: 2;
+}
+html.tv [data-tv-art] {
+  border-radius: var(--cover-radius);
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.35);
+}
+html.tv [data-tv-card] [data-tv-art] {
+  transition:
+    scale 260ms var(--ease-glide),
+    box-shadow 260ms var(--ease-glide),
+    filter 260ms var(--ease-glide);
+}
+/* Clearly the one: well forward, ringed in white, and the rest of its row a step back. */
+html.tv [data-tv-card]:focus [data-tv-art] {
+  scale: 1.18;
+  box-shadow:
+    0 30px 56px rgb(0 0 0 / 0.75),
+    0 0 0 3px rgb(255 255 255 / 0.95);
+}
+/* The focused card mostly stands at the page's edge, beside the menu's icons: it grows mostly to
+   the right, keeping clear of them, and only a little over its neighbour. */
+html.tv [data-tv-slide] [data-tv-card] [data-tv-art] {
+  transform-origin: 25% center;
+}
+html.tv [data-tv-group]:focus-within [data-tv-card]:not(:focus) [data-tv-art] {
+  filter: brightness(0.62);
+}
+/* On a weak TV chip (detect.ts isTvLite) only the growing is animated, and the rest of the row
+   steps back under a dark layer that fades: an animated shadow or filter repaints every card each
+   frame (measured on the LG: half a row's frames were late), a fading layer is only composited. */
+html.tv-lite [data-tv-card] [data-tv-art] {
+  transition: scale 260ms var(--ease-glide);
+}
+html.tv-lite [data-tv-group]:focus-within [data-tv-card]:not(:focus) [data-tv-art] {
+  filter: none;
+}
+html.tv-lite [data-tv-card] [data-tv-art]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: rgb(0 0 0 / 0.38);
+  opacity: 0;
+  transition: opacity 260ms var(--ease-glide);
+}
+html.tv-lite [data-tv-group]:focus-within [data-tv-card]:not(:focus) [data-tv-art]::before {
+  opacity: 1;
+}
+/* No width animation for the menu there either: the names still fade in. */
+html.tv-lite nav[data-tv-return] {
+  transition: none;
+}
+html.tv [data-tv-card] [data-tv-art]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 45%);
+  opacity: 0;
+  transition: opacity 260ms var(--ease-glide);
+}
+html.tv [data-tv-card]:focus [data-tv-art]::after {
+  opacity: 1;
+}
+
+/* The player: the TV's remote has the volume, so the player's own stays out; a control with the
+   focus turns white like every other on the TV. */
+html.tv [data-slot='video-player-volume'] {
+  display: none;
+}
+html.tv [data-slot='video-player'] button:focus-visible {
+  background: var(--foreground);
+  color: var(--background);
+  outline: none;
+}
+
+/* Put away by Back (playerRemote): the controls, the title bar and their shade, paused or not. */
+html.tv [data-slot='video-player'][data-tv-hud-away] :is([data-slot='video-player-controls'], [data-slot='video-player-title'], [data-slot='video-player-scrim'], [data-slot='video-player-center'], [data-party-button]) {
+  opacity: 0 !important;
+  pointer-events: none;
+  transition: opacity 300ms var(--ease);
+}
+
+/* No pointer to hover with on a TV, and the library's tooltips are placed by measuring the screen,
+   which the page's zoom (detect.ts) throws off: they stood in the middle of it. A control with the
+   focus says what it is right above itself instead, placed by the page like everything else. */
+html.tv [data-slot='tooltip-content'] {
+  display: none;
+}
+html.tv [data-slot='video-player'] button[aria-label] {
+  position: relative;
+}
+html.tv [data-slot='video-player'] button[aria-label]:focus-visible::after {
+  content: attr(aria-label);
+  position: absolute;
+  /* At the top of the screen (the way back): under the button. */
+  top: calc(100% + 14px);
+  left: 0;
+  max-width: 520px;
+  overflow: hidden;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgb(20 20 20 / 0.92);
+  color: var(--foreground);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  animation: tv-fade-in 160ms var(--ease) both;
+}
+/* In the controls along the bottom: above the button, centred on it, and on the right-hand side
+   ending with it, so it never runs off the screen. */
+html.tv [data-slot='video-player-controls'] button[aria-label]:focus-visible::after {
+  top: auto;
+  bottom: calc(100% + 14px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+/* The right-hand group (languages, quality, speed), and the top right (watching together). */
+html.tv [data-slot='video-player-buttons'] > div button[aria-label]:focus-visible::after,
+html.tv [data-slot='video-player-overlay'] button[aria-label]:focus-visible::after {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+/* What slides with the remote: rows along, the page up and down. */
+html.tv [data-tv-slide] {
+  /* One deliberate glide per press: quick off the mark, settling softly, never bouncing. */
+  transition: transform 440ms cubic-bezier(0.22, 0.8, 0.24, 1);
+  will-change: transform;
+}
+
+/* Back on a page as it was left (spatial.ts focusStill): there at once, nothing glides to it. */
+html.tv[data-tv-still] :is([data-tv-slide], [data-tv-row], [data-tv-part], [data-tv-art]),
+html.tv[data-tv-still] [data-tv-art]::before {
+  transition: none !important;
+}
+
+@keyframes tv-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+/* A new page comes in: from a little further back, out of black. */
+@keyframes tv-page-in {
+  from {
+    opacity: 0;
+    scale: 1.015;
+  }
+}
+@keyframes tv-info-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+@keyframes tv-rise {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.tv [data-tv-slide],
+  html.tv [data-tv-card] [data-tv-art],
+  html.tv [data-slot='button'][data-tv-focus] {
+    transition: none;
+  }
+}
+
+/* "Who's watching?" from the sofa: large faces; the one chosen gets the white ring (the face
+   isn't scaled: its initials would hop as it shrinks back),
+   its name lights up. */
+html.tv [data-tv-profiles] > ul {
+  max-width: none;
+  column-gap: 56px;
+  margin-top: 88px;
+}
+html.tv [data-tv-profiles] {
+  background: #000;
+}
+html.tv [data-tv-profiles] > :first-child {
+  top: 56px;
+  left: var(--tv-gutter);
+}
+html.tv [data-tv-profiles] [data-tv-profile] {
+  width: 17rem;
+  white-space: nowrap;
+  outline: none;
+  gap: 1.5rem;
+}
+html.tv [data-tv-profiles] [data-tv-profile] > :first-child {
+  width: 200px;
+  height: 200px;
+  font-size: 4.5rem;
+  transition: box-shadow 240ms var(--ease-glide);
+}
+html.tv [data-tv-profiles] [data-tv-profile] > :first-child svg {
+  width: 64px;
+  height: 64px;
+}
+html.tv [data-tv-profiles] [data-tv-profile] > :nth-child(2) {
+  font-size: var(--text-24, 1.5rem);
+  transition: color 240ms var(--ease-glide);
+}
+html.tv [data-tv-profiles] [data-tv-profile]:focus-visible > :first-child {
+  box-shadow:
+    0 0 0 6px var(--background),
+    0 0 0 11px var(--foreground),
+    0 24px 60px rgb(0 0 0 / 0.6);
+}
+html.tv [data-tv-profiles] [data-tv-profile]:focus-visible > :nth-child(2) {
+  color: var(--foreground);
+}
+
+/* A text field with the remote on it: the same white ring as everything else that has the focus. */
+html.tv input:focus-visible,
+html.tv textarea:focus-visible {
+  outline: 3px solid var(--foreground);
+  outline-offset: 3px;
+}
+
+/* A choice in a list (a radio): the ring around it and its name in full white. */
+html.tv [role='radio']:focus-visible {
+  outline: 3px solid var(--foreground);
+  outline-offset: 5px;
+}
+
+html.tv [data-slot='video-player-time'],
+html.tv [data-slot='video-player-duration'],
+html.tv [data-slot='video-player-remaining'] {
+  font-variant-numeric: tabular-nums;
+  font-size: 22px;
+}
+/* The player's bar read from the sofa: its icons and its worded buttons (quality, speed, watching
+   together) a size up, as the pages' own are. */
+html.tv [data-slot='video-player'] button {
+  font-size: 22px;
+}
+html.tv [data-slot='video-player'] button svg {
+  width: 30px;
+  height: 30px;
+}
+
+/* What has a label grows by its white shape alone, a rim of --tv-grow round it; the label itself
+   is never scaled. Scaled text is drawn large and shrunk while it moves, then drawn anew at its
+   own size on the last frame, on whole pixels: it hopped (1.15px measured on Play) just after the
+   focus left. No layer, rounding or rendering hint takes that away; not scaling it does. */
+html.tv [data-slot='button'][data-tv-focus],
+html.tv [data-slot='menu-content'][role='menu'] [role^='menuitem'],
+html.tv [data-tv-grows] {
+  --tv-grow: 4px;
+  /* Left, the rim fades with the shape it is round: slower than it, it stayed a moment as a ring. */
+  transition:
+    box-shadow var(--duration) var(--ease),
+    background-color var(--duration) var(--ease),
+    color var(--duration) var(--ease);
+}
+/* From letter to letter goes fast: the one left is dark at once, or a trail lights up behind. */
+html.tv [data-tv-group='grid'] [data-tv-grows]:not(:focus) {
+  transition: none;
+}
+html.tv [data-slot='button'][data-tv-focus]:focus,
+html.tv [data-slot='menu-content'][role='menu'] [role^='menuitem']:focus,
+html.tv [data-tv-grows]:focus {
+  box-shadow:
+    0 0 0 var(--tv-grow) var(--foreground),
+    0 12px 32px rgb(0 0 0 / 0.5);
+}
+html.tv [data-slot='menu-content'][role='menu'] [role^='menuitem'] {
+  --tv-grow: 2px;
+}
+/* The card with the focus keeps its own layer while it has it. */
+html.tv [data-tv-card]:focus [data-tv-art] {
+  will-change: transform, scale;
+  backface-visibility: hidden;
+}
+
+/* A menu opened from the player's controls (audio and subtitles, quality, speed, episodes): placed
+   by measuring a page the TV layout zooms, it landed mid-screen. On a TV it stands over the
+   controls' right end, where its buttons are, at a size read from the sofa. */
+html.tv :has(> [data-slot='menu-content'][role='menu']) {
+  position: fixed !important;
+  inset: auto 40px 132px auto !important;
+  transform: none !important;
+}
+html.tv [data-slot='menu-content'][role='menu'] {
+  --available-height: 760px;
+  --available-width: 760px;
+  max-height: 760px;
+  padding: 10px;
+  gap: 6px;
+  border-radius: 26px;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  /* The glass the rest of the TV is made of: the picture shows through, dimmed and soft. */
+  background: rgb(18 18 18 / 0.72);
+  backdrop-filter: blur(28px) saturate(1.3);
+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.6);
+  font-size: 22px;
+}
+/* Items: quiet until the focus, which is the TV's one lit thing, white with dark text. */
+html.tv [data-slot='menu-content'][role='menu'] [role^='menuitem'] {
+  min-height: 60px;
+  /* One line each ("English · Atmos"): the menu grows to fit, up to its 760px. */
+  white-space: nowrap;
+  padding-inline: 20px;
+  border: 0;
+  border-radius: 16px;
+  font-size: 22px;
+  color: rgb(255 255 255 / 0.78);
+  background: transparent;
+}
+html.tv [data-slot='menu-content'][role='menu'] [role^='menuitem'][aria-checked='true'] {
+  color: var(--foreground);
+  font-weight: 600;
+}
+html.tv [data-slot='menu-content'][role='menu'] [role^='menuitem']:focus {
+  background: var(--foreground);
+  color: var(--background);
+}
+html.tv [data-slot='menu-content'][role='menu'] [role^='menuitem']:focus * {
+  color: inherit;
+}
+/* The column's name, as the TV's rows are named: in the heading face, not an eyebrow. */
+html.tv [data-slot='menu-content'][role='menu'] [data-slot='menu-group-label'] {
+  padding: 14px 20px 10px;
+  font-family: var(--font-heading);
+  font-size: 22px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: rgb(255 255 255 / 0.55);
+}
+html.tv [data-slot='menu-content'][role='menu'] [data-slot='menu-separator'] {
+  margin: 6px 12px;
+  background: rgb(255 255 255 / 0.08);
+}
+/* The episodes' stills and their numbers, sized for the sofa. */
+html.tv [data-slot='menu-content'][role='menu'] img {
+  border-radius: 10px;
+}
+/* The episodes: room for their titles. */
+html.tv [data-slot='menu-content'][role='menu']:has([data-current]),
+html.tv [data-slot='menu-content'][role='menu']:has([aria-label^='Staffel'], [aria-label^='Season']) {
+  width: 760px;
+}
+/* The chosen one is ticked, as in Settings; the library's sliding dot sat between the columns. */
+html.tv [data-slot='menu-content'][role='menu'] [data-slot='menu-radio-group'] > span[aria-hidden] {
+  display: none;
+}
+html.tv [data-slot='menu-content'][role='menu'] [role='menuitemradio'][aria-checked='true']::after {
+  content: '';
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Text fields (signing in with name and password) read from the sofa: the library's are drawn for
+   a desk, their text was about 15px on a 1080 screen. */
+html.tv [data-slot='input'] {
+  height: 68px;
+  padding-inline: 22px;
+  border-radius: 18px;
+  font-size: 26px;
+}
+html.tv [data-slot='field-label'] {
+  font-size: 20px;
+}
+html.tv [data-slot='field-error'] {
+  font-size: 18px;
+}

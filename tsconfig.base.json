@@ -1,0 +1,13 @@
+{
+  // The checks every package keeps, so core, the web app and the mobile app can't drift apart:
+  // each extends this and adds only what its platform needs (lib, jsx, module resolution).
+  "compilerOptions": {
+    "strict": true,
+    "skipLibCheck": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noUncheckedIndexedAccess": true,
+    "noFallthroughCasesInSwitch": true,
+    "erasableSyntaxOnly": true
+  }
+}

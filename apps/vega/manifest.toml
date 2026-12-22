@@ -1,0 +1,61 @@
+# ZonTV for Fire TVs with Vega OS. The id is sh.zon.tv.vega, three times here and once in app.json:
+# change them all before the first release. A store refuses com.example, and a later change is a new app to every device.
+schema-version = 1
+
+[package]
+id = "sh.zon.tv.vega"
+title = "ZonTV"
+version = "1.0.0"
+icon = "@image/icon.png"
+
+[os.version]
+min = "2.0"
+target = "2.0"
+
+[components]
+[[components.interactive]]
+id = "sh.zon.tv.vega.main"
+runtime-module = "/com.amazon.kepler.runtime.react_native_kepler_4@IReactNativeKepler_0"
+launch-type = "singleton"
+categories = ["com.amazon.category.main", "com.amazon.category.kepler.media"]
+
+# Plain http: a server at home mostly has no certificate, and its address is only known once typed.
+[network-traffic-policy.cleartext]
+allowed-domains = ["*"]
+
+# What Amazon's WebView template asks for: the page's process, the keyboard, picture and sound.
+[wants]
+[[wants.service]]
+id = "com.amazon.webview.renderer_service"
+[[wants.service]]
+id = "com.amazon.inputmethod.service"
+[[wants.service]]
+id = "com.amazon.media.server"
+[[wants.service]]
+id = "com.amazon.mediametrics.service"
+[[wants.service]]
+id = "com.amazon.mediabuffer.service"
+[[wants.service]]
+id = "com.amazon.mediatransform.service"
+[[wants.service]]
+id = "com.amazon.audio.stream"
+[[wants.service]]
+id = "com.amazon.audio.control"
+[[wants.service]]
+id = "com.amazon.kepler.ucc.publisher"
+[[wants.service]]
+id = "com.amazon.gipc.uuid.*"
+
+[offers]
+[[offers.service]]
+id = "com.amazon.gipc.uuid.*"
+
+# "Alexa, pause" and the like reach what plays in the page.
+[[extras]]
+key = "interface.provider"
+component-id = "sh.zon.tv.vega.main"
+
+[extras.value.application]
+[[extras.value.application.interface]]
+interface_name = "com.amazon.kepler.media.IMediaPlaybackServer"
+command_options = ["Play", "Pause", "SkipForward", "SkipBackward"]

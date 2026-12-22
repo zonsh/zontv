@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!--@head Install ZonTV | Put ZonTV next to your Jellyfin server with Docker Compose: one file, one address to fill in, one command. Then your LG TV, access from outside, updates and removal.-->
+  </head>
+  <body>
+    <!--@nav-->
+    <main id="main" class="page">
+      <header class="page-head">
+        <h1>Install ZonTV</h1>
+        <p class="lead-text">You need a running Jellyfin server, and Docker with Compose on a machine that can reach it. The same machine is fine.</p>
+        <!--@if released--><!--@else-->
+        <p class="not-yet"><strong>There is no release yet.</strong> The image this file names can’t be pulled today, so the file is here to read, not to copy.<!--@if repoUrl--> Until then ZonTV can be built from its <a href="{{repoUrl}}">source</a>.<!--@end--></p>
+        <!--@end-->
+      </header>
+      <div class="guide">
+        <nav class="steps" aria-label="On this page">
+          <ol>
+            <li><a href="#file">1. Save the file</a></li>
+            <li><a href="#start">2. Start it</a></li>
+            <li><a href="#open">3. Open it and sign in</a></li>
+            <li class="steps-more"><a href="#next">Worth doing next</a></li>
+            <li><a href="#lg">On your LG TV</a></li>
+            <li><a href="#outside">Away from home</a></li>
+            <li><a href="#update">Update</a></li>
+            <li><a href="#remove">Remove</a></li>
+            <li><a href="#trouble">If it doesn’t connect</a></li>
+          </ol>
+        </nav>
+        <div data-guide>
+          <section id="file">
+            <h2>1. Save the file</h2>
+            <p>Make a folder called <code>zontv</code> and save this in it as <code>docker-compose.yml</code>. One line is yours to change: the address of your Jellyfin server.<!--@if released--> Type it here and the copy has it.<!--@end--></p>
+            <!--@compose-->
+            <h3>Which address?</h3>
+            <ul class="plain">
+              <li>The one of the machine Jellyfin runs on, such as <code>{{jellyfinExample}}</code>. Not <code>localhost</code>: in a container that is the container itself.</li>
+              <li>If Jellyfin is a service in the same Compose file, its name: <code>http://jellyfin:8096</code>.</li>
+              <li>No path at the end. ZonTV can’t use a Jellyfin with a base URL (Dashboard, Networking) yet.</li>
+            </ul>
+          </section>
+          <section id="start">
+            <h2>2. Start it</h2>
+            <p>In that folder:</p>
+            <!--@command docker compose up -d-->
+            <p class="see">You should see “Started” beside the container’s name. To check that it found your server:</p>
+            <!--@command docker compose logs zontv-->
+            <p class="see">Look for “jellyfin: found at” and your address.</p>
+          </section>
+          <section id="open">
+            <h2>3. Open it and sign in</h2>
+            <p>In any browser at home, open the address of the machine ZonTV runs on, with port {{port}}: <code>http://192.168.1.10:{{port}}</code>. Sign in with your Jellyfin name and password, or with Quick Connect.</p>
+            <p class="see">You should see your own library, with what you were watching at the top.</p>
+            <p>Done. Everyone else signs in with their own Jellyfin account at the same address.</p>
+            <!--@if released--><p class="buttons"><a class="button go" href="http://localhost:{{port}}">Open it, if it runs on this computer</a></p><!--@end-->
+          </section>
+          <section id="next">
+            <h2>Worth doing next</h2>
+            <p>Both are optional lines under <code>environment</code>. Run <code>docker compose up -d</code> again after a change.</p>
+            <ul class="plain">
+              <li><code>JELLYFIN_API_KEY: "…"</code> makes Home and search much faster, because ZonTV then keeps its own index of the library. It is also what notices of new episodes need. Make the key in Jellyfin under Dashboard, API Keys.</li>
+              <li><code>TMDB_API_KEY: "…"</code> adds “Because you watched”, film series and trailers. The key is free at themoviedb.org, and works only together with the one above.</li>
+            </ul>
+          </section>
+          <section id="lg">
+            <h2>On your LG TV</h2>
+            <p>ZonTV isn’t in the LG store. It is installed through LG’s developer mode, from a computer in the same network with <a href="https://nodejs.org">Node.js</a> on it.</p>
+            <ol class="numbered">
+              <li><p>On the TV, sign in to an LG account and install “Developer Mode” from the LG Content Store. Open it, switch Dev Mode Status on, and let the TV restart. Then switch on Key Server in the same app.</p></li>
+              <li><p>On the computer, tell LG’s tool about the TV. Its address, here 192.168.1.20, and the passphrase the second line asks for are shown in the Developer Mode app.</p>
+            <!--@command npx -p @webos-tools/cli ares-setup-device --add lgtv --info "{'host': '192.168.1.20', 'port': '9922', 'username': 'prisoner'}"
+npx -p @webos-tools/cli ares-novacom --device lgtv --getkey--></li>
+              <!--@if released-->
+              <li><p>Download the file that ends in <code>.ipk</code> from the <a href="{{releaseUrl}}">latest release</a>, save it as <code>zontv.ipk</code>, and in its folder run:</p>
+            <!--@command npx -p @webos-tools/cli ares-install --device lgtv zontv.ipk--></li>
+              <!--@else-->
+              <li><p>Install the app’s file. It comes with the first release, and there is nothing to download yet.</p></li>
+              <!--@end-->
+            </ol>
+            <p class="see">ZonTV appears among the TV’s apps. The first time, it asks for the address you open ZonTV at.</p>
+            <p>LG keeps apps installed this way only while developer mode lasts: 50 hours at a time, unless you extend it in the Developer Mode app.</p>
+          </section>
+          <section id="outside">
+            <h2>Away from home</h2>
+            <p>The safest way is a private network such as Tailscale or WireGuard: nothing is open to the internet, and the address stays the same.</p>
+            <p>For a public address, put ZonTV behind a reverse proxy with https, on a (sub)domain of its own. With Caddy that is:</p>
+            <!--@command tv.example.com {
+    reverse_proxy 127.0.0.1:{{port}}
+}-->
+            <p>Then add <code>PUBLIC_HOSTS: "tv.example.com,192.168.1.10"</code> under <code>environment</code>: your domain, and the address you use at home. ZonTV then answers to no other name. Leave the second out and a TV set up with it says “Blocked host”; to give the TV another address, press Down while its app is opening.</p>
+            <p>With https a phone can also install ZonTV on its home screen as an app, and browsers can show notices of new episodes. Over plain http they can’t.</p>
+            <ul class="plain">
+              <li>Never forward ZonTV’s port on the router: that has no encryption.</li>
+              <li>ZonTV passes Jellyfin’s own interface through, so exposing one is as serious as exposing the other. Give every account a password and keep both up to date.</li>
+              <li>Jellyfin sees everyone as coming from ZonTV, so it takes them all for people at home. Until you change that, accounts limited to your home can sign in from anywhere. Under Dashboard, Networking, Known proxies, name ZonTV’s address as Jellyfin sees it, then restart Jellyfin. With Docker that is often Docker’s own address, such as <code>172.17.0.1</code>; Jellyfin’s dashboard shows it beside each active device.</li>
+            </ul>
+          </section>
+          <section id="update">
+            <h2>Update</h2>
+            <p>In the same folder:</p>
+            <!--@command docker compose pull
+docker compose up -d-->
+            <p class="see">Open pages and the TV move to the new version by themselves.</p>
+          </section>
+          <section id="remove">
+            <h2>Remove</h2>
+            <p>This takes away ZonTV and its own data, which is the volume called <code>zontv</code>:</p>
+            <!--@command docker compose down --volumes-->
+            <p class="see">Jellyfin runs on. What people watched and saved stays there, because it was always Jellyfin’s.</p>
+          </section>
+          <section id="trouble">
+            <h2>If it doesn’t connect</h2>
+            <p>ZonTV says what is wrong on its page, and in <code>docker compose logs zontv</code>. What you may see:</p>
+            <dl class="trouble">
+              <div><dt>“Where is your Jellyfin server?”</dt><dd>{{jellyfinSetting}} is empty. Fill it in and run <code>docker compose up -d</code> again.</dd></div>
+              <div><dt>“JELLYFIN_URL isn’t an address”</dt><dd>It has to look like <code>{{jellyfinExample}}</code>, with http in front and nothing behind the port.</dd></div>
+              <div><dt>“JELLYFIN_URL can’t have a path”</dt><dd>Take away what follows the port, such as <code>/web</code>. If Jellyfin only answers with a path, it has a base URL: clear it in Jellyfin under Dashboard, Networking, and restart Jellyfin.</dd></div>
+              <div><dt>“Jellyfin doesn’t answer”</dt><dd>Most often the address is <code>localhost</code>. Use the machine’s own address. If it is right, check that Jellyfin runs and that a firewall lets port 8096 through.</dd></div>
+              <div><dt>“That isn’t a Jellyfin server”</dt><dd>Something else answers there. Check the port; Jellyfin usually has 8096.</dd></div>
+              <div><dt>“Blocked host”</dt><dd>PUBLIC_HOSTS is set and the address you opened isn’t in it. Add it, with a comma between.</dd></div>
+              <div><dt>The browser finds nothing at all</dt><dd>ZonTV isn’t running, or port {{port}} is closed. <code>docker compose ps</code> shows the first, the machine’s firewall the second.</dd></div>
+              <div><dt>The password isn’t accepted</dt><dd>It is your Jellyfin password, not one for ZonTV. Jellyfin locks an account after several wrong ones; its dashboard unlocks it.</dd></div>
+            </dl>
+          </section>
+        </div>
+      </div>
+    </main>
+    <!--@footer-->
+  </body>
+</html>

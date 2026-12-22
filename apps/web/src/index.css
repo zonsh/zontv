@@ -1,0 +1,450 @@
+@import 'tailwindcss';
+@import '@zonsh/ui/styles/core.css';
+/* Only the components ZonTV uses, for Tailwind to scan, rather than the whole library: its graph,
+   PDF, editor and AI parts would put about 100 KB of unused rules into the first page's CSS.
+   A component newly imported from @zonsh/ui needs its line here. */
+@import '@zonsh/ui/sources/alert.css';
+@import '@zonsh/ui/sources/avatar.css';
+@import '@zonsh/ui/sources/badge.css';
+@import '@zonsh/ui/sources/button.css';
+@import '@zonsh/ui/sources/card.css';
+@import '@zonsh/ui/sources/copy-button.css';
+@import '@zonsh/ui/sources/dialog.css';
+@import '@zonsh/ui/sources/empty.css';
+@import '@zonsh/ui/sources/field.css';
+@import '@zonsh/ui/sources/file-drop.css';
+@import '@zonsh/ui/sources/form.css';
+@import '@zonsh/ui/sources/input.css';
+@import '@zonsh/ui/sources/item.css';
+@import '@zonsh/ui/sources/layout.css';
+@import '@zonsh/ui/sources/locale.css';
+@import '@zonsh/ui/sources/menu.css';
+@import '@zonsh/ui/sources/native-select.css';
+@import '@zonsh/ui/sources/otp-field.css';
+@import '@zonsh/ui/sources/popover.css';
+@import '@zonsh/ui/sources/progress.css';
+@import '@zonsh/ui/sources/radio-group.css';
+@import '@zonsh/ui/sources/select.css';
+@import '@zonsh/ui/sources/skeleton.css';
+@import '@zonsh/ui/sources/slider.css';
+@import '@zonsh/ui/sources/spinner.css';
+@import '@zonsh/ui/sources/switch.css';
+@import '@zonsh/ui/sources/tabs.css';
+@import '@zonsh/ui/sources/tag.css';
+@import '@zonsh/ui/sources/theme.css';
+@import '@zonsh/ui/sources/timeline.css';
+@import '@zonsh/ui/sources/toast.css';
+@import '@zonsh/ui/sources/toggle-group.css';
+@import '@zonsh/ui/sources/typography.css';
+@import '@zonsh/ui/sources/video-player.css';
+/* No zon/ui grain or light from above: the page is a plain, deep dark, as the streaming apps
+   have it, the pictures the only texture (brand.css left out). */
+
+/* A screen under 480px tall: a phone on its side. Heroes shrink so Play stays on screen. */
+@custom-variant short (@media (height < 30rem));
+/* A phone held upright (PORTRAIT_PHONE in lib/useMediaQuery): Home's hero is compact there. */
+@custom-variant phone (@media (orientation: portrait) and (width < 40rem));
+/* A mouse or trackpad (not a finger, not a TV remote): what pointing can show. */
+@custom-variant mouse (@media (hover: hover) and (pointer: fine));
+
+:root {
+  /* Every picture of a title (cards, posters, stills) has these corners, as Apple's have. */
+  --cover-radius: 10px;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  color: var(--foreground);
+  font-family: var(--font-body);
+  /* Clear of an iPhone's notch when it lies on its side (the page reaches under it: viewport-fit). */
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+/* The computer apps' windows have their buttons over the page: the Mac's (apps/macos) at its top left,
+   Windows' and most Linux ones (apps/desktop) at its top right. They say in --window-controls and
+   --window-controls-end how far these reach: what stands there begins after them, or ends before
+   (NavBar, Profiles, and the player's title here). Anywhere else the lengths aren't set, and nothing moves. */
+/* Not in the player's own full screen, which covers the window. */
+[data-slot='video-player']:not([data-fullscreen]) [data-slot='video-player-title'] {
+  margin-left: max(0px, var(--window-controls, 0px) - 1.75rem);
+  margin-right: max(0px, var(--window-controls-end, 0px) - 1.75rem);
+}
+
+/* A finger needs about 44px (zon/ui's --touch-target): on a touch screen, icon buttons take that
+   much room. The ghost ones (the header's, the player's) look the same; only what a tap hits grows.
+   The app's own small links take zon/ui's touch-target utility. */
+@media (pointer: coarse) {
+  [data-slot='button'][data-size^='icon'] {
+    min-width: var(--touch-target);
+    min-height: var(--touch-target);
+  }
+  /* zon/ui's parts that don't take the utility keep their look and get the room around them:
+     text-link buttons, a field's clear button, the segments of a toggle group. */
+  [data-slot='button'][data-variant='link'],
+  [data-slot='input-group-button'],
+  [data-slot='toggle-group-item'] {
+    position: relative;
+  }
+  [data-slot='button'][data-variant='link']::after,
+  [data-slot='input-group-button']::after,
+  [data-slot='toggle-group-item']::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--touch-target));
+    height: max(100%, var(--touch-target));
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* A page's heading takes the focus after navigation (App.tsx), to put a reader there: no ring. */
+h1[tabindex='-1']:focus {
+  outline: none;
+}
+
+/* The menu's glass (Capsule): dark enough that its names read over white artwork, and clear enough
+   that a dark one shows through. */
+.nav-glass {
+  background: rgb(30 30 34 / 0.74);
+  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+  backdrop-filter: blur(28px) saturate(1.6);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    0 10px 32px rgb(0 0 0 / 0.35);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .nav-glass {
+    background: rgb(34 34 38);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (forced-colors: active) {
+  .nav-glass {
+    border: 1px solid;
+  }
+}
+
+/* What the menus cover, kept clear by the pages' foot (PAGE_FOOT), the toasts (zon/ui reads the same
+   name) and whatever the keyboard's focus scrolls to. The capsule at the bottom (TabBar) is 58px
+   high, and stands above an iPhone's home indicator; the 0.75rem over it is air. */
+:root:not(.tv) {
+  --bottom-nav-h: 0px;
+  --tabbar-bottom: max(0.875rem, calc(env(safe-area-inset-bottom) - 0.375rem));
+  scroll-padding-top: calc(env(safe-area-inset-top) + 5rem);
+}
+@media (width < 48rem) {
+  :root:not(.tv):has([data-tabbar]) {
+    --bottom-nav-h: calc(var(--tabbar-bottom) + 58px + 0.75rem);
+    scroll-padding-bottom: var(--bottom-nav-h);
+  }
+}
+
+/* Focus that can be found from a sofa: zon/ui's outline in the foreground's white rather than mid
+   grey, and wider on a large screen (a TV). */
+.dark {
+  --control-focus: var(--foreground);
+}
+@media (min-width: 100rem) {
+  :root {
+    --focus-width: 3px;
+  }
+}
+
+/* A focused card (Card, data-card): a white ring inside its picture, with a dark rim so it reads
+   on bright artwork too, and the picture lifted as under the pointer. Inside, because the row
+   clips what reaches past its cards. */
+[data-card-art]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+}
+[data-card]:focus-visible [data-card-art]::after {
+  border: calc(var(--focus-width) + 1px) solid var(--control-focus);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.6);
+}
+[data-card]:focus-visible [data-card-art] img {
+  scale: 1.03;
+}
+
+/* Horizontal rows scroll without a visible scrollbar */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0s !important;
+  }
+}
+
+/* HaloSpinner: a ring, transparent where it starts and solid at its head, with a round tip. */
+.halo-spinner {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0 12%, currentColor 100%);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--halo-width)), #000 calc(100% - var(--halo-width) + 0.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--halo-width)), #000 calc(100% - var(--halo-width) + 0.5px));
+  animation: halo-spin 0.9s linear infinite;
+}
+.halo-spinner::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--halo-width);
+  height: var(--halo-width);
+  margin-left: calc(var(--halo-width) / -2);
+  border-radius: 50%;
+  background: currentColor;
+}
+@keyframes halo-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* While a title gets ready (Player's Preparing): a line of light that keeps passing. */
+.loading-line {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.16);
+}
+.loading-line::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #fff;
+  transform: translateX(-100%);
+  animation: loading-line 1.5s cubic-bezier(0.5, 0, 0.3, 1) infinite;
+}
+@keyframes loading-line {
+  to {
+    transform: translateX(100%);
+  }
+}
+.player-preparing {
+  animation: player-preparing 600ms var(--ease-glide) both;
+}
+@keyframes player-preparing {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The player's buttons, its way back included: a plain round of light under the pointer, no bevel,
+   edge or shade, as the menu's capsule has it. (On a TV the focus turns them white: tv.css.) */
+:is([data-slot='video-player'] [data-slot='button'][data-variant='ghost'], [data-player-back]):not(html.tv :focus-visible) {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+:is([data-slot='video-player'] [data-slot='button'][data-variant='ghost'], [data-player-back])::before {
+  display: none;
+}
+:is([data-slot='video-player'] [data-slot='button'][data-variant='ghost'], [data-player-back]):not(html.tv :focus-visible):is(:hover, [data-popup-open]) {
+  background: rgb(255 255 255 / 0.14);
+}
+:is([data-slot='video-player'] [data-slot='button'][data-variant='ghost'], [data-player-back]):not(html.tv :focus-visible):active {
+  background: rgb(255 255 255 / 0.24);
+}
+
+/* The player's overlay layer with only the watch party's corner in it: the picture and the
+   controls under it stay usable (PartyCorner). */
+[data-slot='video-player-overlay']:has(> [data-party-corner]) {
+  pointer-events: none;
+}
+/* The title bar keeps clear of that corner (its width measured by PartyCorner): the title is cut
+   short before it runs under the button. zon/ui's player has no slot for it in the bar itself. */
+[data-slot='video-player']:has([data-party-corner]) [data-slot='video-player-title'] {
+  padding-inline-end: calc(var(--party-corner, 0px) + 1.25rem);
+}
+
+/* The TV layout's own rules, all under html.tv. */
+@import './tv/tv.css';
+
+/* One typeface for the words, as the living-room apps have it: no mono anywhere in ZonTV, zon/ui's
+   parts included (times, codes, facts, eyebrows). Its figures stay proportional: fixed-width ones
+   (tabular-nums) only where they change while watched (the player's times, a countdown, progress),
+   as Licht's fixed-width 1 stands as wide as a 0 and a year like 2016 looks gappy. */
+:root {
+  --font-body: 'Licht Sans Soft', 'Licht Sans', 'Licht Sans Fallback', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-body);
+  /* Licht Sans with its corners fully round (ROND 0 sharp, 25 as it ships, 100 round). */
+  font-variation-settings: 'ROND' 100;
+}
+/* The variable Licht Sans, whose corners can be set, under a name of its own: zon/ui brings the
+   fixed cuts as "Licht Sans", which stand in until this one is here. */
+@font-face {
+  font-family: 'Licht Sans Soft';
+  src: url('licht/files/LichtSans-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+/* Eyebrows without the mono's wide spacing: quieter capitals. */
+.eyebrow {
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
+
+/* Buttons as the streaming apps have them: the primary one flat white with dark ink, no
+   gradient or bevel; the secondary one quiet glass over the picture. */
+[data-slot='button']:is([data-variant='primary'], [data-variant='secondary']) {
+  border-radius: 9999px;
+}
+[data-slot='button'][data-variant='primary'] {
+  background: var(--foreground);
+  color: var(--background);
+  border-color: transparent;
+  box-shadow: none;
+  transition:
+    background-color var(--duration) var(--ease),
+    scale var(--duration) var(--ease);
+}
+[data-slot='button'][data-variant='primary']::before,
+[data-slot='button'][data-variant='primary']::after,
+[data-slot='button'][data-variant='secondary']::before,
+[data-slot='button'][data-variant='secondary']::after {
+  display: none;
+}
+[data-slot='button'][data-variant='primary']:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.82);
+}
+[data-slot='button'][data-variant='secondary'] {
+  background: rgb(109 109 110 / 0.7);
+  color: var(--foreground);
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: blur(20px) saturate(1.4);
+}
+[data-slot='button'][data-variant='secondary']:hover:not(:disabled) {
+  background: rgb(109 109 110 / 0.5);
+}
+[data-slot='button']:is([data-variant='primary'], [data-variant='secondary']):active:not(:disabled) {
+  scale: 0.97;
+}
+
+/* The other controls as flat and quiet as the menu: no bevel, no edge, no inner shadow. zon/ui draws
+   them from these. Not on the TV, which has its own, nor in the player. */
+:root:not(.tv) {
+  --design-field-bg: rgb(28 28 31);
+  --design-field-image: none;
+  --design-field-border: transparent;
+  --design-field-shadow: none;
+  --design-field-focus-border: rgb(255 255 255 / 0.55);
+  --design-selected-bg: rgb(255 255 255 / 0.18);
+  --design-selected-image: none;
+  --design-selected-shadow: none;
+  --design-menu-bg: rgb(32 32 36 / 0.93);
+  --design-menu-border: rgb(255 255 255 / 0.08);
+  --design-menu-shadow: 0 16px 40px rgb(0 0 0 / 0.5);
+  --design-menu-backdrop: blur(28px) saturate(1.6);
+  --design-item-highlight-bg: rgb(255 255 255 / 0.12);
+  --design-item-highlight-border: transparent;
+}
+[data-slot='video-player'] {
+  --design-field-bg: initial;
+  --design-field-image: initial;
+  --design-field-border: initial;
+  --design-field-shadow: initial;
+  --design-field-focus-border: initial;
+  --design-selected-bg: initial;
+  --design-selected-image: initial;
+  --design-selected-shadow: initial;
+  --design-menu-bg: initial;
+  --design-menu-border: initial;
+  --design-menu-shadow: initial;
+  --design-menu-backdrop: initial;
+  --design-item-highlight-bg: initial;
+  --design-item-highlight-border: initial;
+}
+html:not(.tv) :is([data-slot='menu-item'], [data-slot='select-item'])[data-highlighted]:not([data-slot='video-player'] *) {
+  box-shadow: none;
+}
+/* One-line choices are capsules, as the buttons are; fields to type in keep a field's corners. */
+html:not(.tv) :is([data-slot='select-trigger'], [data-slot='native-select'], [data-slot='toggle-group'], [data-slot='toggle-group-item'], [data-slot='toggle-group-indicator']) {
+  border-radius: 9999px;
+}
+html:not(.tv) [data-slot='select-trigger'] {
+  padding-inline: 1.125rem 0.875rem;
+}
+html:not(.tv) [data-slot='native-select'] {
+  padding-inline-start: 1.125rem;
+}
+
+/* A card in a row, pointed at with a mouse: lifted a little in front of its neighbours after a
+   short wait (a pass across the row lifts nothing), with its name and line over the picture. The
+   keyboard's focus shows the same. */
+@media (hover: hover) and (pointer: fine) {
+  [data-card] {
+    transition: scale 320ms var(--ease-glide);
+    transform-origin: center;
+  }
+  [data-card-lift]:is(:hover, :focus-visible) {
+    z-index: 2;
+    scale: 1.08;
+    transition-delay: 180ms;
+  }
+  [data-card-lift] [data-card-art] {
+    transition: box-shadow 320ms var(--ease-glide);
+  }
+  [data-card-lift]:is(:hover, :focus-visible) [data-card-art] {
+    box-shadow: 0 18px 40px rgb(0 0 0 / 0.6);
+    transition-delay: 180ms;
+  }
+  [data-card-info] {
+    opacity: 0;
+    translate: 0 6px;
+    transition:
+      opacity 260ms var(--ease-glide),
+      translate 260ms var(--ease-glide);
+  }
+  [data-card-lift]:is(:hover, :focus-visible) [data-card-info] {
+    opacity: 1;
+    translate: 0 0;
+    transition-delay: 220ms;
+  }
+  [data-card-lift]:hover [data-card-art] img {
+    scale: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-card],
+  [data-card-info] {
+    transition: none;
+  }
+}

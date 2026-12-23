@@ -235,6 +235,29 @@ h1[tabindex='-1']:focus {
   }
 }
 
+/* The menu's search, opening from its sign into a field and back (NavBar's TopCapsule). */
+:root {
+  --nav-search: clamp(8.5rem, calc(100vw - 37rem), 16rem);
+}
+.nav-search-opens {
+  animation: nav-search-opens 380ms var(--ease-glide) both;
+}
+.nav-search-folds {
+  animation: nav-search-folds 320ms var(--ease-glide) both;
+}
+@keyframes nav-search-opens {
+  from {
+    width: 2.5rem;
+    margin-inline-end: 0;
+  }
+}
+@keyframes nav-search-folds {
+  from {
+    width: var(--nav-search);
+    margin-inline-end: 0.25rem;
+  }
+}
+
 /* While a title gets ready (Player's Preparing): a line of light that keeps passing. */
 .loading-line {
   position: relative;

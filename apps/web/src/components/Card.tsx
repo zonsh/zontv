@@ -190,13 +190,14 @@ export const RankedCard = memo(function RankedCard({ item, rank }: { item: BaseI
         aria-label={`${t.rows.rank(rank)}: ${displayTitle(item)}`}
         onPointerEnter={(e) => e.pointerType === 'mouse' && enter(e.currentTarget.querySelector<HTMLElement>('[data-card-art]') ?? e.currentTarget)}
         onPointerLeave={leave}
-        className="group/card relative flex w-[48vw] shrink-0 snap-start items-end outline-none select-none [-webkit-touch-callout:none] sm:w-56 xl:w-60"
+        className={`group/card relative flex shrink-0 snap-start items-end outline-none select-none [-webkit-touch-callout:none] ${rank >= 10 ? 'w-[62vw] sm:w-[17.75rem] xl:w-[19rem]' : 'w-[48vw] sm:w-56 xl:w-60'}`}
       >
-        {/* The number in a box of its own, right against the poster, which leans over its edge. */}
+        {/* The number in a box of its own, right against the poster, which leans over its edge. The
+            tenth's has two figures: a wider card for it, the poster as large as the others'. */}
         <span
           aria-hidden
-          className={`relative -mr-[5%] flex w-[42%] shrink-0 translate-y-[0.08em] justify-end font-body leading-none font-extrabold text-background [-webkit-text-stroke:3px_rgb(255_255_255/0.5)] ${
-            rank >= 10 ? 'text-[6.5rem] tracking-[-0.12em] sm:text-[8.5rem]' : 'text-[8rem] tracking-[-0.04em] sm:text-[10.5rem]'
+          className={`relative flex shrink-0 translate-y-[0.08em] justify-end font-body leading-none font-extrabold text-background [-webkit-text-stroke:3px_rgb(255_255_255/0.5)] ${
+            rank >= 10 ? '-mr-[4%] w-[54.3%] text-[7.25rem] tracking-[0.01em] sm:text-[8.75rem] xl:text-[9.5rem]' : '-mr-[5%] w-[42%] text-[8rem] tracking-[-0.04em] sm:text-[10.5rem]'
           }`}
         >
           {rank}
@@ -208,7 +209,7 @@ export const RankedCard = memo(function RankedCard({ item, rank }: { item: BaseI
           sizes="(min-width: 640px) 10rem, 28vw"
           aspect="aspect-[2/3]"
           zoom=""
-          className="w-[63%] shrink-0"
+          className={`shrink-0 ${rank >= 10 ? 'w-[49.7%]' : 'w-[63%]'}`}
           fallback={displayTitle(item)}
         />
       </Link>

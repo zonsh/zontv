@@ -19,6 +19,8 @@ export const EPISODE_W = 440
 /** A Top 10 place: its large number, and the poster leaning over its edge. */
 const RANK_NUMBER_W = 150
 export const RANKED_W = POSTER_W + RANK_NUMBER_W - 24
+/** The tenth has two figures, and the room for them. */
+const TENTH_NUMBER_W = 226
 export const CARD_GAP = 24
 /** How far a card with the focus grows to the right: 1.18 times, from a quarter in (tv.css). */
 const GROWS = 0.18 * 0.75
@@ -163,13 +165,13 @@ export const TvCard = memo(function TvCard({ item, index, shape, rank, plays, on
       aria-label={episode ? [episodeCode(item, t), item.Name].filter(Boolean).join(' ') : displayTitle(item)}
       onFocus={() => onFocusCard(item, index)}
       className={`relative shrink-0 ${rank ? 'flex items-end' : 'block'}`}
-      style={{ width: rank ? RANKED_W : poster ? POSTER_W : episode ? EPISODE_W : CARD_W }}
+      style={{ width: rank ? (rank >= 10 ? POSTER_W + TENTH_NUMBER_W - 24 : RANKED_W) : poster ? POSTER_W : episode ? EPISODE_W : CARD_W }}
     >
       {rank && (
         <span
           aria-hidden
           className="-mr-6 flex shrink-0 translate-y-[0.08em] justify-end leading-none font-extrabold text-black [-webkit-text-stroke:4px_rgb(255_255_255/0.55)]"
-          style={{ width: RANK_NUMBER_W, fontSize: rank >= 10 ? 170 : 220, letterSpacing: rank >= 10 ? '-0.12em' : '-0.04em' }}
+          style={{ width: rank >= 10 ? TENTH_NUMBER_W : RANK_NUMBER_W, fontSize: rank >= 10 ? 204 : 220, letterSpacing: rank >= 10 ? '0.01em' : '-0.04em' }}
         >
           {rank}
         </span>

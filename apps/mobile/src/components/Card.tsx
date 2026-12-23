@@ -141,12 +141,13 @@ export const RankedCard = memo(function RankedCard({ item, width, rank, ...on }:
   const height = width * 1.5
   const wide = rank >= 10
   const number = width * (wide ? 1.02 : 0.62)
-  const size = width * 1.18
+  // Two figures side by side, clear of each other, in the room one large one has.
+  const size = width * (wide ? 1 : 1.18)
   return (
     <Press item={item} spoken={useSpoken(item, rank)} {...on}>
       <View style={{ flexDirection: 'row', height }}>
         <Svg width={number} height={height} style={{ marginRight: -width * 0.1 }}>
-          <SvgText x={number} y={height - 3} textAnchor="end" fontFamily={fonts.medium} fontSize={size} letterSpacing={wide ? -size * 0.07 : 0} fill="#0b0b0c" stroke="rgba(245,245,244,0.7)" strokeWidth={2.5}>
+          <SvgText x={number} y={height - 3} textAnchor="end" fontFamily={fonts.medium} fontSize={size} fill="#0b0b0c" stroke="rgba(245,245,244,0.7)" strokeWidth={2.5}>
             {rank}
           </SvgText>
         </Svg>

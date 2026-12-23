@@ -1,6 +1,6 @@
 import { Avatar, Button, Menu, MenuContent, MenuGroup, MenuGroupLabel, MenuItem, MenuSeparator, MenuTrigger } from '@zonsh/ui'
 import { ArrowLeftIcon, BookmarkIcon, FilmIcon, HomeIcon, LogOutIcon, SearchIcon, ServerIcon, SettingsIcon, TvIcon, UsersIcon } from 'licht-icons/react'
-import { useEffect, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react'
+import { useEffect, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { useT, type Messages } from '../i18n'
 import { avatarUrl, useMe } from '../lib/profile'
@@ -126,7 +126,15 @@ function TopCapsule({ search }: { search: NavSearch }) {
   const { pathname, search: query } = useLocation()
   const again = useAgain()
   const square = 'size-10 shrink-0 pointer-coarse:size-11'
-  const width = `shrink-0 transition-[width,margin] duration-(--duration-glide) ease-(--ease-glide) h-10 pointer-coarse:h-11 ${search.open ? 'me-1 w-[clamp(8.5rem,calc(100vw-37rem),16rem)]' : 'w-10 pointer-coarse:w-11'}`
+  // The sign and the field are two elements: each comes in at the other's width and grows or shrinks
+  // from there (index.css), but only as it is opened or folded, not as a page loads with it open.
+  const [was, setWas] = useState(search.open)
+  const [moving, setMoving] = useState('')
+  if (was !== search.open) {
+    setWas(search.open)
+    setMoving(search.open ? 'nav-search-opens' : 'nav-search-folds')
+  }
+  const width = `shrink-0 h-10 pointer-coarse:h-11 ${moving} ${search.open ? 'me-1 w-(--nav-search)' : 'w-10 pointer-coarse:w-11'}`
   const items: CapsuleItem[] = [
     {
       key: 'search',

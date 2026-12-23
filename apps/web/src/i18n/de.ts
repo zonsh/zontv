@@ -416,6 +416,16 @@ export const de: Messages = {
     serverHdr: 'HDR vom Server umwandeln lassen',
     serverHdrDescription:
       'Wirken HDR-Filme und -Serien hier blass oder grau, wandelt der Server sie für diesen Bildschirm um. Sie starten dann etwas langsamer. Nur auf diesem Gerät.',
+    atHome: 'Woher die Filme kommen',
+    atHomePlaces: { looking: 'Einen Moment …', home: 'Zu Hause', away: 'Unterwegs', ask: 'Noch offen', blocked: 'Nicht erlaubt' },
+    atHomeDescriptions: {
+      looking: 'ZonTV schaut, ob dieses Gerät zu Hause ist.',
+      home: 'Dieses Gerät ist zu Hause: Filme kommen direkt von deinem Server über dein eigenes Netz, in voller Qualität.',
+      away: 'Filme kommen über das Internet, so groß, wie die Verbindung es schafft. Zu Hause kommen sie direkt über dein eigenes Netz.',
+      ask: 'Zu Hause können Filme direkt über dein eigenes Netz kommen, in voller Qualität. Dein Browser fragt dich einmal, ob ZonTV es benutzen darf.',
+      blocked: 'Dieser Browser lässt ZonTV nicht in dein Heimnetz, darum kommen Filme über das Internet. Ändern kannst du das in seinen Einstellungen für diese Seite.',
+    },
+    atHomeAllow: 'Erlauben',
     profileNote: 'Sprachen, Untertitel und Autoplay gehören zu deinem Jellyfin-Profil, also richten sich auch andere Jellyfin-Apps danach.',
     saveFailed: 'Das wurde nicht gespeichert. Prüf die Verbindung und versuch es noch einmal.',
     account: 'Konto',

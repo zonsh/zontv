@@ -12,11 +12,12 @@ const GROUND = '#010101'
 const INK = '#f6f6f4'
 const CLEAR = '#00000000'
 /** As tall as the web app's header, so the window's buttons are in line with what stands in it. */
-const HEADER = 64
+const HEADER = 68
 const RETRY_MS = 8000
 const FADE_MS = 260
 /** What the page may ask the system for; everything else is refused without a question. */
-const MAY = new Set(['fullscreen', 'clipboard-sanitized-write', 'screen-wake-lock'])
+// 'local-network': films over the home network from the server at home (docs/at-home.md), by its older name too.
+const MAY = new Set(['fullscreen', 'clipboard-sanitized-write', 'screen-wake-lock', 'local-network', 'local-network-access'])
 
 const SAFE = { sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false } as const
 
@@ -172,6 +173,7 @@ export class MainWindow {
     })
 
     page.on('did-navigate', (_, __, status) => {
+      page.send('page:whole', this.window.isFullScreen())
       this.showButtons(true)
       page.setZoomFactor(this.kept.zoom)
       // The server, or a proxy before it, is there without ZonTV behind it.
@@ -388,6 +390,8 @@ export class MainWindow {
     }
     window.on('resize', later)
     window.on('move', later)
+    window.on('enter-full-screen', () => this.page.send('page:whole', true))
+    window.on('leave-full-screen', () => this.page.send('page:whole', false))
     window.on('close', () => this.save())
     window.on('closed', () => {
       clearTimeout(this.saving)

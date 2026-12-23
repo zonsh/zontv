@@ -1,6 +1,6 @@
 import type { Found, Problem } from './server.ts'
 
-/** What the page's bridge says to the window, and nothing else: it is told nothing. */
+/** What the page's bridge says to the window, and nothing else. It is told one thing, whether the window fills the screen ('page:whole'). */
 export type PageSays = 'painted' | 'controlsHidden' | 'controlsShown'
 export const PAGE_SAYS: readonly string[] = ['painted', 'controlsHidden', 'controlsShown'] satisfies PageSays[]
 

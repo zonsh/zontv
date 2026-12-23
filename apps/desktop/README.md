@@ -4,8 +4,8 @@ A small app around your own ZonTV server: it asks for the server's address once,
 a window of its own, like the [Mac's](../macos/README.md). Every release of the website is in the app at once; the app itself
 changes only with its window, its keys or the engine in it. [Electron](DECISION.md) with TypeScript; no packages at run time.
 
-**State:** the Linux app runs and is tested on Ubuntu 24.04 (Intel and AMD processors). The Windows app is built, but **nobody
-has run it on Windows yet**. The arm64 packages of both are built and not run.
+**State:** a first version runs, tested on Ubuntu 24.04 and on Windows 11 (both on x64). The arm64 packages are built and not run, and
+Windows 10 wasn't tried.
 
 ## Build it
 
@@ -21,13 +21,13 @@ Windows' packages can be built on Linux too; the installer then needs Wine with 
 
 | | | |
 | --- | --- | --- |
-| Windows | `ZonTV-…-windows-x64-setup.exe` (103 MB) | installs for whoever runs it, without an administrator |
+| Windows | `ZonTV-…-windows-x64-setup.exe` (103 MB) | installs for whoever runs it, without an administrator and without questions, and opens the app |
 | | `ZonTV-…-windows-x64.zip` (142 MB) | unpack it anywhere and open `ZonTV.exe`. Settings stay on the computer, in `%APPDATA%\ZonTV` |
 | Linux | `ZonTV-…-linux-amd64.deb` (100 MB) | Debian, Ubuntu, Mint: `sudo apt install ./ZonTV-…-linux-amd64.deb` |
 | | `ZonTV-…-linux-x86_64.AppImage` (116 MB) | any other: allow it to be run (`chmod +x`), then open it |
 
 Each also as `arm64`. There is no updating by itself: a new version is installed over the old one, and keeps the
-settings and the sign-in.
+settings and the sign-in. Taking the app away on Windows keeps them too, in `%APPDATA%\ZonTV`.
 
 ### Unsigned, and what people see
 
@@ -67,28 +67,31 @@ file with pictures, and for Flathub a build without network from sources listed 
 
 ## Playback
 
-Measured in the app on Ubuntu 24.04 with generated films (`e2e/media.sh`, `e2e/playback.mjs`), on a virtual screen **without a graphics
-card**:
+Measured in the app with generated films (`e2e/media.sh`, `e2e/playback.mjs`), 24 frames a second:
 
-| | |
-| --- | --- |
-| H.264, AV1, AV1 HDR10, VP9; AAC (5.1 too), FLAC, Opus | plays, in MP4 or WebM: 24 frames a second, none dropped, first frame within 50 ms |
-| H.264 and AV1 as HLS (hls.js) | plays, first frame within 200 ms |
-| HEVC, HEVC HDR10 | needs the graphics card (below); without one the engine says no |
-| AC3, EAC3 | no, and the engine says so |
+| | Windows 11, GeForce RTX 5080 | Ubuntu 24.04 **without a graphics card** |
+| --- | --- | --- |
+| H.264, AV1, AV1 HDR10, VP9; AAC (5.1 too), FLAC, Opus, in MP4 or WebM | plays | plays |
+| HEVC, HEVC HDR10 in MP4 | plays | no, and the engine says so |
+| H.264, AV1 as HLS (hls.js) | plays | plays |
+| HEVC HDR10 as HLS | plays | no, and the engine says so |
+| H.264, HEVC HDR10 and AV1 10-bit in 4K | plays | H.264 and AV1 play |
+| AC3, EAC3 | no, and the engine says so | no, and the engine says so |
+
+What plays drops no frame, or two at most, and shows its first within 200 ms. On Windows the graphics card decoded all of it
+(Chromium's `D3D11VideoDecoder`), without Microsoft's HEVC extension being used.
 
 What the engine says no to, the server converts: `apps/web/src/lib/deviceProfile.ts` asks it. For AC3 and EAC3 that is only the sound.
 
-- **HEVC** should play as it is on Linux with an Intel or AMD card and its VA-API driver, and on Windows with a card that decodes it,
-  by [Chromium's documents](DECISION.md). Not tried on either.
+- **HEVC on Linux** should play as it is with an Intel or AMD card and its VA-API driver, by [Chromium's documents](DECISION.md). Not tried.
 - **HDR** on an HDR screen: not tried. On another one the engine maps the picture down.
-- **The screen stays awake** while a film plays and no longer (seen on D-Bus: asked for with the picture, given back on pause).
-  The media keys work, and the system shows the film's name. Both are Chromium's own; the app adds nothing.
+- **The screen stays awake** while a film plays and no longer (seen on D-Bus, and in Windows' `powercfg /requests`: asked for with the picture, given back on pause).
+  The system's media panel and keys work, and it shows the film's name. Both are Chromium's own; the app adds nothing.
 
 ## Safety
 
 - The page runs in Chromium's sandbox, without Node, and there is nothing of the app in it: its bridge (`src/page-bridge.ts`) sends
-  three words (`painted`, `controlsHidden`, `controlsShown`) and is told nothing.
+  three words (`painted`, `controlsHidden`, `controlsShown`) and is told one: whether the window fills the screen.
 - The window stays on the server's own scheme, name and port, through redirects too. Only `http`, `https` and `mailto` open
   outside. Frames in the page (a trailer) go where they like, as in a browser.
 - A page may go full screen, copy and keep the screen awake. Camera, microphone, place, notices and all else are refused unasked.

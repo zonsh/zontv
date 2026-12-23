@@ -1,0 +1,9 @@
+// The site on Cloudflare: static files under /tv, where zon.sh/tv passes requests on to.
+// `pnpm --filter site build`, then `pnpm --filter site for-zon-sh` and `npx wrangler deploy` in apps/site.
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "zontv-site",
+  "compatibility_date": "2026-09-01",
+  "workers_dev": true,
+  "assets": { "directory": "./deploy", "html_handling": "auto-trailing-slash", "not_found_handling": "none" }
+}

@@ -143,7 +143,7 @@ export function prepareNext(episode: BaseItemDto) {
 }
 
 /** What a version streams at: the file's own rate when its picture is copied, else the target. */
-function streamBitrate(source: PlaybackSource): number | undefined {
+export function streamBitrate(source: PlaybackSource): number | undefined {
   if (!reencodesVideo(source.transcodeReasons)) return source.mediaSource.Bitrate ?? undefined
   const params = new URL(source.url, location.href).searchParams
   return Number(params.get('VideoBitrate') ?? 0) + Number(params.get('AudioBitrate') ?? 0) || undefined

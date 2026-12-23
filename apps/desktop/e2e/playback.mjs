@@ -59,10 +59,19 @@ async function play(name, types) {
   return { says: says ? 'yes' : 'no', picture: picture ? 'yes' : 'no', sound: sound > 0 ? 'yes' : 'no', 'first frame, ms': first, 'after 5 s': +at.toFixed(1), frames: totalVideoFrames, dropped: droppedVideoFrames, 'after a jump to 14': +jumped.toFixed(1), trouble }
 }
 
+// Which decoder took the picture, as Chromium's own media panel has it.
+let decoder
+app.web.onEvent = (event, { properties } = {}) => {
+  if (event === 'Media.playerPropertiesChanged') decoder = properties.find((p) => p.name === 'kVideoDecoderName')?.value ?? decoder
+}
+await app.web.send('Media.enable')
+
 const table = {}
 for (const name of readdirSync(media).sort()) {
   const codecs = name.replace(/^hls-|\.\w+$/g, '').split(/-(?=[^-]+$)/)
-  table[name] = await app.web.run(`(${play})(${JSON.stringify(name)}, ${JSON.stringify(codecs.map((c) => TYPES[c]))})`)
+  decoder = undefined
+  const { trouble, ...told } = await app.web.run(`(${play})(${JSON.stringify(name)}, ${JSON.stringify(codecs.map((c) => TYPES[c]))})`)
+  table[name] = { ...told, decoder, trouble }
   if (shots) shot(join(shots, `play-${name.replace(/\W/g, '-')}.png`))
 }
 console.log(await app.web.run('navigator.userAgent'))

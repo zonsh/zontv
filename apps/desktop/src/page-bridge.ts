@@ -40,14 +40,20 @@ function withRoot(then: (html: HTMLElement) => void) {
 }
 
 withRoot((html) => {
+  let whole = false
   const room = () => {
-    const free = overlay?.visible ? overlay.getTitlebarAreaRect() : undefined
+    // In full screen the buttons are gone, though on Windows their place is still named.
+    const free = overlay?.visible && !whole ? overlay.getTitlebarAreaRect() : undefined
     const reach = (px: number) => `${px > 1 ? Math.ceil(px) + AIR : 0}px`
     html.style.setProperty('--window-controls', reach(free ? free.left : 0))
     html.style.setProperty('--window-controls-end', reach(free ? innerWidth - free.right : 0))
   }
   room()
   overlay?.addEventListener('geometrychange', room)
+  ipcRenderer.on('page:whole', (_, is: unknown) => {
+    whole = is === true
+    room()
+  })
   addEventListener('resize', room)
 
   // First in the page, so every control after it is taken out of what drags.

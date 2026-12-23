@@ -37,12 +37,12 @@ TVs with Fire TV built in follow their system: Fire OS 14 (Hisense U7 and TCL QM
 Fire OS 7 (most from 2019 to 2023) should run the Android app, and so should those with Fire OS 6 once up to date. No TV in
 Amazon's list has Vega OS yet. Those that show 1080p at most (Fire TV 2-Series of 2023, TCL S3, the HD models) are sent no more.
 
-**Seen running:** none of these yet. The Android app ran in Google's Android TV 14 emulator (Chromium 113), and the Vega app's
-screens in a desktop browser with a stand-in for Amazon's web view.
+**Seen running:** none of these yet. The Android app ran in Google's Android TV 14 emulator (Chromium 113). The Vega app ran in
+Amazon's simulator (Vega OS 2.0, Chromium 144), from the first start to playing a film.
 
 ¹ Amazon: ["WebView in v0.24 is based on Chromium 144"](https://developer.amazon.com/docs/vega/0.24/vega-release-notes); measured
 on a Stick 4K Select by [firetv-webview-probe](https://github.com/simpleciki/firetv-webview-probe).
-² Written, but not built yet: that takes Amazon's SDK, and agreeing to its licence.
+² Ran in Amazon's simulator, not on a real stick yet.
 ³ Measured by the same probe.
 ⁴ The newest seen in user agents collected by [WhatMyUserAgent](https://whatmyuseragent.com/brand/amazon). Amazon publishes no list.
 ⁵ As on every other Fire OS 7 device there; Google ended [Chromium for Android 8 and 9 with 138](https://9to5google.com/2025/06/26/google-chrome-android-versions-no-longer-supported-2025/).
@@ -104,10 +104,11 @@ Any browser of the last years shows ZonTV. The apps are the same page in a windo
 | macOS 14 and newer | [Mac app](../apps/macos/README.md) | the system's (WebKit) | **Runs** on an M1 Pro with macOS 27.2 |
 | Linux, Intel or AMD processor | [deb or AppImage](../apps/desktop/README.md) | its own, Chromium 156 | **Runs** on Ubuntu 24.04, on a virtual screen without a graphics card |
 | Linux, ARM (64-bit) | deb or AppImage | the same | Should |
-| Windows 10, 11 | [installer or zip](../apps/desktop/README.md), x64 and ARM | the same | Should: built, but not run on Windows yet |
+| Windows 11, Intel or AMD processor | [installer or zip](../apps/desktop/README.md) | the same | **Runs** on Windows 11 with a GeForce RTX 5080 |
+| Windows 10, and Windows on ARM | installer or zip | the same | Should |
 
-In the Windows and Linux app HEVC plays as it is only where the graphics card decodes it, which nobody has tried yet; elsewhere the
-server converts it, and AC3 and EAC3 sound always.
+In the Windows and Linux app HEVC plays as it is only where the graphics card decodes it: seen on that Windows computer, up to 4K HDR10,
+not tried on Linux yet. Elsewhere the server converts it, and AC3 and EAC3 sound always.
 
 ## Older engines
 

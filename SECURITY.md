@@ -24,6 +24,8 @@ A weakness in Jellyfin itself belongs with [the Jellyfin project](https://github
 - **ZonTV's own accounts** (`ZONTV_ACCOUNTS=on`, new, off by default) keep Jellyfin's keys out of browsers, limit wrong
   passwords and PINs, and close the way to a film for anyone who isn't signed in.
   [docs/accounts.md](docs/accounts.md) has the threat model, with what it doesn't protect from.
+- **Films over the home network** (`ZONTV_HOME_URL`, off by default) open a second port at home that hands out films and
+  nothing else, over https. [docs/at-home.md](docs/at-home.md#what-it-opens-and-what-it-doesnt) has the details.
 - The media only needs mounting for preview clips, and then read-only.
 
 ## What leaves your server

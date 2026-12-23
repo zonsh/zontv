@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const getPostedPlaybackInfo = vi.fn<(args: { itemId: string; playbackInfoDto: PlaybackInfoDto }) => Promise<{ data: unknown }>>()
 vi.mock('@jellyfin/sdk/lib/utils/api/media-info-api', () => ({ getMediaInfoApi: () => ({ getPostedPlaybackInfo }) }))
 vi.mock('./bandwidth', () => ({ maxStreamingBitrate: async () => MEASURED }))
+vi.mock('./atHome', () => ({ viaHome: (question: (api: unknown) => unknown) => question({}) }))
 vi.mock('./deviceProfile', () => ({ buildDeviceProfile: () => ({}) }))
 vi.mock('./session', () => ({
   getApi: () => ({ basePath: 'http://tv.test/jellyfin', accessToken: 'token' }),

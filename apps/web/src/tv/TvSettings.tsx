@@ -5,6 +5,7 @@ import { CheckIcon, ChevronRightIcon, LogOutIcon } from 'licht-icons/react'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { LANGUAGES, useLanguage, useT } from '../i18n'
 import { useLanguageList } from '../lib/languages'
+import { lookForHome, useAtHome } from '../lib/atHome'
 import { isSubtitleSize, SUBTITLE_SCALE, SUBTITLE_SIZES, useDeviceSettings, usePreferences } from '../lib/preferences'
 import { avatarUrl, saveLanguage, savePreference, useMe, useSaveConfiguration, useServerName } from '../lib/profile'
 import { useSession } from '../lib/session'
@@ -43,6 +44,7 @@ export function TvSettings() {
   const subtitleSize = usePreferences((p) => p.subtitleSize)
   const serverHdr = useDeviceSettings((d) => d.serverHdr)
   const setDevice = useDeviceSettings((d) => d.set)
+  const place = useAtHome((s) => s.place)
   const [failed, setFailed] = useState(false)
   const attempt = (work: Promise<unknown>) => {
     setFailed(false)
@@ -153,6 +155,15 @@ export function TvSettings() {
           )}
           {toggle('skipIntros', t.settings.skipIntros, t.settings.skipIntrosDescription, skipIntros, (on) => attempt(savePreference('skipIntros', on)))}
           {toggle('serverHdr', t.settings.serverHdr, t.settings.serverHdrDescription, serverHdr, (on) => setDevice({ serverHdr: on }))}
+          {place !== 'off' && (
+            <Row
+              id="atHome"
+              title={t.settings.atHome}
+              value={place === 'ask' ? t.settings.atHomeAllow : t.settings.atHomePlaces[place]}
+              onFocus={() => setAbout({ id: 'atHome', title: t.settings.atHome, text: t.settings.atHomeDescriptions[place] })}
+              onPress={place === 'ask' ? () => void lookForHome({ press: true }) : undefined}
+            />
+          )}
           </Section>
 
           <Section title={t.settings.language}>

@@ -1,4 +1,5 @@
-import { accountLimit, cachedBitrate, measureBitrate, streamingBitrate, UNMEASURED_BITRATE, usableBitrate, type MeasuredBitrate } from '@zontv/core'
+import { accountLimit, cachedBitrate, measureBitrate, streamingBitrate, UNLIMITED_BITRATE, UNMEASURED_BITRATE, usableBitrate, type MeasuredBitrate } from '@zontv/core'
+import { atHome } from './atHome'
 import { storedJson, storeJson } from './deviceStorage'
 import { meQuery } from './profile'
 import { askNow, queryClient } from './queryClient'
@@ -37,9 +38,11 @@ export function maxStreamingBitrate(): Promise<number> {
 
 /**
  * What the connection carries, and no more than the account may use away from home (core's rule,
- * as on the phone). The browser has no home address: it always counts as away.
+ * as on the phone). At home, where the films come over the home network (atHome.ts), neither:
+ * nothing is measured, and any file plays as it is.
  */
 async function withinLimits(): Promise<number> {
+  if (await atHome()) return UNLIMITED_BITRATE
   const [estimate, cap] = await Promise.all([carried(), accountLimit(() => askNow(queryClient, meQuery(userId())))])
   return streamingBitrate({ estimate, accountCap: cap })
 }

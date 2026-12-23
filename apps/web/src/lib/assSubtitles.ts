@@ -3,6 +3,7 @@ import modernWasmUrl from 'jassub/dist/wasm/jassub-worker-modern.wasm?url'
 import wasmUrl from 'jassub/dist/wasm/jassub-worker.wasm?url'
 import workerUrl from 'jassub/dist/worker/worker.js?worker&url'
 import { fontFamiliesOf, fontsFor } from './assFonts'
+import { fetchFilm } from './atHome'
 import { fetchSubtitles, whenPlayable } from './pictureSubtitles'
 import { isTv } from '../tv/detect'
 
@@ -47,7 +48,7 @@ function loadFont(font: FontFile): Promise<Uint8Array | undefined> {
   }
   // With a deadline: a stalled request would keep the subtitles waiting, and, kept in the cache,
   // every later episode naming the font. Past it the font is left out like one that failed.
-  const loading = fetch(font.url, { signal: AbortSignal.timeout(FONT_TIMEOUT_MS) })
+  const loading = fetchFilm(font.url, { signal: AbortSignal.timeout(FONT_TIMEOUT_MS) })
     .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
     .then((buffer) => {
       fontSizes.set(key, buffer.byteLength)

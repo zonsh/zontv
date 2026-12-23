@@ -118,6 +118,11 @@ Add a public hostname to the tunnel (Zero Trust, Networks, Tunnels) with the ser
 Cloudflare's terms on video through its network first; Tailscale or a reverse proxy of your own carries
 films without that question.
 
+### At home, without the detour
+
+Through a domain, films leave the house and come back even for a TV beside the server. [at-home.md](at-home.md) sends them
+straight over your own network.
+
 ### Tell Jellyfin who is asking
 
 Everyone reaches Jellyfin from ZonTV's address, so Jellyfin takes them all for people at home: its limits for

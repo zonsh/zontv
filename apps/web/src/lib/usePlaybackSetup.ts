@@ -1,6 +1,6 @@
 import { onlineManager, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
-import { FRESH_ITEM_MS, playProblem } from '@zontv/core'
+import { FRESH_ITEM_MS, playProblem, type TrackChoice } from '@zontv/core'
 import { getT, type Messages } from '../i18n'
 import { TICKS_PER_SECOND } from './format'
 import { useParty } from './party'
@@ -19,6 +19,8 @@ export interface Prepared {
   setup: PlayerSetup
   /** Where it resumes, in seconds: the stream loads from there. */
   startAt: number
+  /** Set up again while the viewer had it paused: it stays so. */
+  paused?: boolean
 }
 
 /**
@@ -32,11 +34,13 @@ export function usePlaybackSetup(
   attempt: number,
   onReady: (prepared: Prepared) => void,
   onError: (message: string) => void,
+  /** The tracks chosen in this title just now, for a setup asked for again in the middle of it. */
+  chosen: () => TrackChoice = () => ({}),
 ) {
   const qc = useQueryClient()
-  const callbacks = useRef({ onReady, onError })
+  const callbacks = useRef({ onReady, onError, chosen })
   useEffect(() => {
-    callbacks.current = { onReady, onError }
+    callbacks.current = { onReady, onError, chosen }
   })
   useEffect(() => {
     if (!itemId) return
@@ -53,7 +57,7 @@ export function usePlaybackSetup(
         // In a watch party, the party's quality and where the group starts it; else the device's own.
         const party = useParty.getState()
         const together = !!party.groupId && party.queue?.itemId === itemId
-        return setUpPlayback(current, document.createElement('video'), getT(), remembered, together ? PARTY_QUALITY : keptQuality()).then((setup) => {
+        return setUpPlayback(current, document.createElement('video'), getT(), { ...remembered, ...callbacks.current.chosen() }, together ? PARTY_QUALITY : keptQuality()).then((setup) => {
           if (cancelled) return
           const startTicks = together ? (party.queue?.startTicks ?? 0) : (current.UserData?.PlaybackPositionTicks ?? 0)
           callbacks.current.onReady({ id: itemId, setup, startAt: startTicks / TICKS_PER_SECOND })

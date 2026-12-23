@@ -31,11 +31,14 @@ export function usableBitrate(bitsPerSecond: number): number {
 }
 
 /**
- * Probe sizes, smallest first, 2 MB in all: small probes are latency-bound, so step up until one
- * takes long enough to trust; on a fast link, where both are quick, the speed comes from the
- * difference between the two (which the round trip cancels out of) rather than from more bytes.
+ * Probe sizes, smallest first, 3 MB in all, after a round trip with next to nothing in it: how long
+ * the server takes to begin answering (half a second through a tunnel to a busy one) says nothing
+ * of the line, and is taken off each probe. Counted in, it held every connection for one of
+ * 5 Mbit/s at most, and films were converted that would have fitted six times over. A probe whose
+ * bytes alone take this long is trusted; on a fast link the next, larger one says more.
  */
-const PROBES = [500_000, 1_500_000]
+const EMPTY_PROBE = 1_000
+const PROBES = [500_000, 2_500_000]
 const TRUSTED_MS = 400
 /**
  * A probe that takes longer gives up, and the measuring with it: on a half-open tunnel or a
@@ -43,18 +46,25 @@ const TRUSTED_MS = 400
  */
 const PROBE_TIMEOUT_MS = 8_000
 
-/** Throughput to the server in bits per second, from Jellyfin's own test endpoint (2 MB at most). */
+/** Throughput to the server in bits per second, from Jellyfin's own test endpoint (3 MB at most). */
 export async function measureBitrate(api: Api, now: () => number = Date.now): Promise<number> {
   const media = getMediaInfoApi(api)
+  const probe = async (size: number) => {
+    const t0 = now()
+    await media.getBitrateTestBytes({ size }, { responseType: 'arraybuffer', timeout: PROBE_TIMEOUT_MS })
+    return Math.max(1, now() - t0)
+  }
+  // Twice, the quicker one counts: the first may open the connection as well.
+  const wait = Math.min(await probe(EMPTY_PROBE), await probe(EMPTY_PROBE))
   let bps = MAX_BITRATE
   let previous: { size: number; ms: number } | undefined
   for (const size of PROBES) {
-    const t0 = now()
-    await media.getBitrateTestBytes({ size }, { responseType: 'arraybuffer', timeout: PROBE_TIMEOUT_MS })
-    const ms = Math.max(1, now() - t0)
-    bps = (size * 8 * 1000) / ms
-    if (ms >= TRUSTED_MS) break
-    // Both quick: the extra bytes over the extra time, without the round trip both paid.
+    const ms = await probe(size)
+    // The bytes' own time; at least a tenth of the whole, should the wait have been longer than usual.
+    const bytesMs = Math.max(ms - wait, ms / 10)
+    bps = (size * 8 * 1000) / bytesMs
+    if (bytesMs >= TRUSTED_MS) break
+    // Both quick: the extra bytes over the extra time says it too, whatever the wait was.
     if (previous && ms > previous.ms) bps = Math.max(bps, ((size - previous.size) * 8 * 1000) / (ms - previous.ms))
     previous = { size, ms }
   }

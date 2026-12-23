@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
 import './tv/detect'
 import App from './App'
+import { followHome } from './lib/atHome'
 import { keepHomeCache, restoreHomeCache } from './lib/homeCache'
 import { picked } from './lib/picker'
 import { queryClient } from './lib/queryClient'
@@ -21,6 +22,7 @@ if (!(history.state as { key?: string } | null)?.key) {
 restoreHomeCache()
 keepHomeCache()
 void moveToAccounts(picked())
+followHome()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

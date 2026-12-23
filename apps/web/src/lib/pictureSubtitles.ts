@@ -1,4 +1,5 @@
 import workerUrl from 'libpgs/dist/libpgs.worker.js?url'
+import { fetchFilm } from './atHome'
 
 /** Waits between attempts to fetch the subtitles, growing to this. */
 const RETRY_MAX_MS = 20_000
@@ -13,7 +14,7 @@ const PREPARE_NEXT_MS = 60_000
 export async function fetchSubtitles(url: string, signal: AbortSignal): Promise<ArrayBuffer> {
   for (let wait = 2_000; ; wait = Math.min(wait * 2, RETRY_MAX_MS)) {
     try {
-      const response = await fetch(url, { signal })
+      const response = await fetchFilm(url, { signal })
       if (response.ok) return await response.arrayBuffer()
       // Not there, or not allowed: asking again won't change that (a signed-out profile, a file gone).
       if (response.status >= 400 && response.status < 500 && response.status !== 408 && response.status !== 429)

@@ -163,24 +163,36 @@ describe('measuring the connection', () => {
     return { measure: () => measureBitrate(api, () => clock), asked }
   }
 
+  const sizes = (asked: { params: { get(name: string): string | null } }[]) => asked.map((a) => a.params.get('size'))
+
   it('stops at a probe slow enough to trust, giving up on a stalled one', async () => {
-    const { measure, asked } = server([500])
-    // 500 kB in half a second.
-    expect(await measure()).toBe(8_000_000)
-    expect(asked).toHaveLength(1)
-    expect(asked[0]?.params.get('size')).toBe('500000')
-    expect(asked[0]?.config.timeout).toBe(8_000)
+    const { measure, asked } = server([20, 10, 1010])
+    // 500 kB in a second, without the wait.
+    expect(await measure()).toBe(4_000_000)
+    expect(sizes(asked)).toEqual(['1000', '1000', '500000'])
+    expect(asked[2]?.config.timeout).toBe(8_000)
   })
 
-  it('takes the difference of two quick probes, without the round trip', async () => {
-    const { measure, asked } = server([100, 200])
-    // 1 MB more in 100 ms more, over the larger probe's 60 Mbit/s alone.
-    expect(await measure()).toBe(80_000_000)
-    expect(asked.map((a) => a.params.get('size'))).toEqual(['500000', '1500000'])
+  it('takes a slow answer for what it is, not for a slow line', async () => {
+    // Half a second until anything comes, then 32 Mbit/s: through a tunnel to a busy server.
+    const { measure, asked } = server([900, 500, 625, 1125])
+    expect(await measure()).toBe(32_000_000)
+    expect(sizes(asked)).toEqual(['1000', '1000', '500000', '2500000'])
+  })
+
+  it('takes the difference of two quick probes, whatever the wait', async () => {
+    // 2 MB more in 100 ms more.
+    expect(await server([100, 60, 100, 200]).measure()).toBe(160_000_000)
+  })
+
+  it('stays with a sensible value where the wait was longer than the probe itself', async () => {
+    const bps = await server([800, 800, 400, 700]).measure()
+    expect(bps).toBeGreaterThan(20_000_000)
+    expect(Number.isFinite(bps)).toBe(true)
   })
 
   it('rejects when a probe fails', async () => {
-    await expect(server([100]).measure()).rejects.toThrow('refused')
+    await expect(server([100, 100]).measure()).rejects.toThrow('refused')
   })
 })
 

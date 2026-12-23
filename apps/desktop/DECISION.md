@@ -1,6 +1,7 @@
 # Which base for Windows and Linux: Electron
 
-Decided in December 2026, from what each web engine really played on Ubuntu 24.04 and from the makers' own documents.
+Decided in December 2026, from what each web engine really played on Ubuntu 24.04 and from the makers' own documents;
+the Windows app confirmed it afterwards.
 ZonTV is a web page, so the question is whose web engine shows it: Chromium that comes along (Electron), or the
 system's (Tauri: WebView2 on Windows, WebKitGTK on Linux).
 
@@ -31,7 +32,10 @@ HEVC in Electron is up to the graphics card. In Chromium 156
 (`kAcceleratedVideoDecodeLinuxGL`), though its [notes](https://chromium.googlesource.com/chromium/src/+/refs/heads/main/docs/gpu/vaapi.md)
 still call it unsupported and rule out NVIDIA's driver. No such computer was at hand: **not tried**.
 
-## Playback on Windows, from documents (nothing was run there)
+## Playback on Windows
+
+Electron was measured there once the app was made (Windows 11, GeForce RTX 5080): everything the engine says it plays plays, HEVC and
+HEVC HDR10 up to 4K included, decoded by the graphics card ([the table](README.md#playback)). WebView2 wasn't measured. From documents:
 
 - Chromium, and so Electron, decodes HEVC, 10-bit and HDR10 with the graphics card and
   ["no need to install anything"](https://github.com/StaZhu/enable-chromium-hevc-hardware-decoding); Electron has had it since 22.

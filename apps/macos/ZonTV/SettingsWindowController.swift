@@ -39,7 +39,7 @@ struct SettingsView: View {
       Text("Server").font(.serif(26)).foregroundStyle(Color.ink).padding(.bottom, 18).accessibilityAddTraits(.isHeader)
       ServerForm(model: model, action: "Connect", onDone: onDone)
       Divider().overlay(Color.ink.opacity(0.12)).padding(.vertical, 14)
-      Text("Language, playback and profiles are in ZonTV's own settings, under your picture at the top right.")
+      Text("Language, playback and profiles are in ZonTV's own settings, the wheel in its menu.")
         .font(.sans(13)).foregroundStyle(Color.quiet)
         .fixedSize(horizontal: false, vertical: true)
     }

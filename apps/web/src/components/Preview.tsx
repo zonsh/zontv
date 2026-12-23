@@ -1,7 +1,8 @@
 import { Button } from '@zonsh/ui'
 import { VolumeHighIcon, VolumeOffIcon } from 'licht-icons/react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useT } from '../i18n'
+import { routed } from '../lib/atHome'
 import { previewUrl, usePreviewIds, usePreviewSound } from '../lib/previews'
 
 /** How long the picture fades into the clip and back. */
@@ -68,11 +69,14 @@ export function Preview({ itemId, delay = 1500, active = true, silent = false, l
     })
   }, [sound, silent, started])
 
+  // By the way it takes as it starts; one that changes meanwhile doesn't start the clip anew.
+  const src = useMemo(() => (started && itemId ? routed(previewUrl(itemId, ids?.get(itemId))) : undefined), [started, itemId, ids])
+
   if (!started || !itemId) return null
   return (
     <video
       ref={video}
-      src={previewUrl(itemId, ids?.get(itemId))}
+      src={src}
       muted={silent || !sound}
       playsInline
       disablePictureInPicture

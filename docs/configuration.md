@@ -32,6 +32,17 @@ library: "Because you watched", what's popular, franchises, themes, trailers. Of
 
 TMDB is asked for the ids of your films and shows, from your address, and nothing else is sent.
 
+## Films over the home network
+
+Devices at home get the films straight from the server rather than over the internet. Off until set:
+[at-home.md](at-home.md) says how, step by step.
+
+| Setting | |
+| --- | --- |
+| `ZONTV_HOME_URL` | The server's address at home, https and a name of its own: `https://home.example.com` |
+| `ZONTV_HOME_CERT`, `ZONTV_HOME_KEY` | The certificate for it, as files; read again when renewed |
+| `ZONTV_HOME_LISTEN` | Where to listen for it, if not on all addresses and that port: `127.0.0.1:3443` |
+
 ## Preview clips
 
 Half a minute of each film and show, cut from your own files at night, plays muted when a title is rested on. Off

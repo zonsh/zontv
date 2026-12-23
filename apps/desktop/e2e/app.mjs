@@ -75,7 +75,10 @@ export class App {
   }
 }
 
-class Page {
+export class Page {
+  /** Called with what the page tells by itself, by the domain's name and event. */
+  onEvent = () => undefined
+
   constructor(url) {
     Object.assign(this, { url, next: 1, waiting: new Map() })
   }
@@ -83,7 +86,8 @@ class Page {
     this.socket = new WebSocket(this.url)
     await new Promise((open, no) => Object.assign(this.socket, { onopen: open, onerror: no }))
     this.socket.onmessage = ({ data }) => {
-      const { id, result, error } = JSON.parse(data)
+      const { id, result, error, method, params } = JSON.parse(data)
+      if (method) return this.onEvent(method, params)
       const waits = this.waiting.get(id)
       this.waiting.delete(id)
       if (error) waits?.[1](new Error(error.message))

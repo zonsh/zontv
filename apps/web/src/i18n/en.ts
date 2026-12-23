@@ -428,6 +428,16 @@ export const en = {
     serverHdr: 'Convert HDR on the server',
     serverHdrDescription:
       'If HDR movies and shows look pale or grey here, the server converts them for this screen. They then take a moment longer to start. This device only.',
+    atHome: 'Where movies come from',
+    atHomePlaces: { looking: 'One moment…', home: 'At home', away: 'Away', ask: 'Not set yet', blocked: 'Not allowed' },
+    atHomeDescriptions: {
+      looking: 'Looking whether this device is at home.',
+      home: 'This device is at home: movies and shows come straight from your server over your own network, in full quality.',
+      away: 'Movies and shows come over the internet, as large as the connection carries. At home they come straight over your own network.',
+      ask: 'At home, movies and shows can come straight over your own network, in full quality. Your browser asks you once whether ZonTV may use it.',
+      blocked: 'This browser was told not to let ZonTV use your home network, so everything comes over the internet. You can change that in its settings for this site.',
+    },
+    atHomeAllow: 'Allow',
     profileNote: 'Languages, subtitles and autoplay belong to your Jellyfin profile, so other Jellyfin apps follow them too.',
     saveFailed: 'That didn’t save. Check the connection and try again.',
     account: 'Account',

@@ -271,12 +271,12 @@
         }
       }
     },
-    "Language, playback and profiles are in ZonTV's own settings, under your picture at the top right.": {
+    "Language, playback and profiles are in ZonTV's own settings, the wheel in its menu.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sprache, Wiedergabe und Profile stehen in den Einstellungen von ZonTV selbst, unter deinem Bild oben rechts."
+            "value": "Sprache, Wiedergabe und Profile stehen in den Einstellungen von ZonTV selbst, beim Zahnrad in seinem Menü."
           }
         }
       }

@@ -9,11 +9,13 @@ import { PartyCorner } from '../components/PartyCorner'
 import { Picture } from '../components/Picture'
 import { TitleLogo } from '../components/TitleLogo'
 import { getT, useT } from '../i18n'
+import { unrouted, useAtHome } from '../lib/atHome'
 import { maxStreamingBitrate } from '../lib/bandwidth'
 import { useEpisodeList } from '../lib/episodeList'
 import { describeProblem, quietly } from '../lib/errors'
 import { detailsPath, watchPath } from '../lib/routes'
 import { displayTitle, episodeLabel, isolated } from '../lib/format'
+import { homeLoader, playFile } from '../lib/homeStream'
 import { partyPlay, useParty } from '../lib/party'
 import { followParty } from '../lib/partyPlayer'
 import { createReporter, type PlaybackSource } from '../lib/playback'
@@ -22,9 +24,9 @@ import { saveTrackChoice, useMe } from '../lib/profile'
 import { itemQuery, refreshWatchState, useHeroImage, useItem } from '../lib/queries'
 import { serverName } from '../lib/session'
 import { trickplayPreviews, useNextEpisode, useSkips } from '../lib/timeline'
-import { afterAudioChange, idOf, nextUnattended, reencodesVideo, REPORT_EVERY_MS, startedByItself } from '@zontv/core'
+import { afterAudioChange, idOf, nextUnattended, reencodesVideo, REPORT_EVERY_MS, startedByItself, type TrackChoice } from '@zontv/core'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
-import { keptQuality, prepareNext, type PlayerSetup, type PlayerVersion } from '../lib/versions'
+import { keptQuality, prepareNext, streamBitrate, type PlayerSetup, type PlayerVersion } from '../lib/versions'
 import { QUALITY_KEY, VOLUME_KEY, store, stored } from '../lib/deviceStorage'
 import { PARTY_QUALITY, usePlaybackSetup, type Prepared } from '../lib/usePlaybackSetup'
 import { useMediaSession } from '../lib/useMediaSession'
@@ -91,9 +93,11 @@ export function Player() {
   // ready: full screen, the volume and the keyboard focus carry over.
   const [prepared, setPrepared] = useState<Prepared>()
   // Every version of the title, once the first plays (the menus start with what plays).
-  const [allVersions, setAllVersions] = useState<{ id: string; versions: PlayerVersion[] }>()
+  const [allVersions, setAllVersions] = useState<{ setup: PlayerSetup; versions: PlayerVersion[] }>()
   // Each version's source by its address, for whichever one is playing.
   const sources = useRef(new Map<string, PlaybackSource>())
+  /** The versions offered now, for what is asked later. */
+  const offeredNow = useRef<PlayerVersion[]>([])
   const back = useRef<HTMLButtonElement>(null)
   const itemId = item?.Id
   // The title now, for handlers set up once.
@@ -116,6 +120,10 @@ export function Player() {
   const wake = useRef(0)
   /** Where it was as it went to the background, for the setup on return. */
   const parkedAt = useRef<{ id: string; time: number }>(undefined)
+  /** Asked for again in the middle of the title (its way here changed): on from wherever it is by then. */
+  const carryOn = useRef<string>(undefined)
+  /** The tracks chosen in this title, for that. */
+  const chosen = useRef<{ id?: string; tracks: TrackChoice }>({ tracks: {} })
   // The address the player last handed to `attach`: hls.js plays from a blob: address instead.
   const attachedSrc = useRef<string>(undefined)
   // Whether this title's picture has shown: a stream that breaks after that is no title the server can't prepare.
@@ -222,10 +230,16 @@ export function Player() {
     setSubtitle(ready.setup.subtitle)
     setAudio(ready.setup.defaultAudio)
     // Back from the background: where it was, which the server doesn't keep near a title's start.
+    const el = video.current
+    if (el && carryOn.current === ready.id) {
+      parkedAt.current = { id: ready.id, time: el.currentTime }
+      if (el.paused) ready = { ...ready, paused: true }
+    }
+    carryOn.current = undefined
     const at = parkedAt.current
     parkedAt.current = undefined
     setPrepared(at && at.id === ready.id ? { ...ready, startAt: at.time } : ready)
-  }, setError)
+  }, setError, () => (chosen.current.id === itemId ? chosen.current.tracks : {}))
 
   // The burnt-in versions in place, for this setup; else the setup's own.
   const here = switched && switched.setup === setup ? switched : undefined
@@ -267,15 +281,27 @@ export function Player() {
   }
 
   /**
+   * Away from home in the middle of the title: whether what plays may go on out here. A file chosen
+   * for the home network may be more than this connection carries, or the account may use; then the
+   * title is set up anew, and carries on from where it is by then.
+   */
+  const goesOn = async (src: string): Promise<boolean> => {
+    const most = await maxStreamingBitrate()
+    const version = offeredNow.current.find((v) => v.src === src)
+    if (!version || version.qualityId !== 'auto' || (streamBitrate(version.source) ?? 0) <= most) return true
+    carryOn.current = itemNow.current
+    setAttempt((n) => n + 1)
+    return false
+  }
+
+  /**
    * Each version the player loads: a converted stream through hls.js, from where it's to start
    * (the first piece it fetches is that one), the rest the browser opens itself.
    */
   const attach = (el: HTMLVideoElement, { src }: { src: string }, startTime: number) => {
     attachedSrc.current = src
-    if (!viaHlsJs(src)) {
-      el.src = startTime > 0 ? `${src}#t=${startTime}` : src
-      return
-    }
+    // Over the home network where it can, and on from the public address should that end (homeStream.ts).
+    if (!viaHlsJs(src)) return playFile(el, src, startTime, { goesOn: () => goesOn(src), over: (was) => (pendingResume.current = was) })
     let hls: Hls | undefined
     let gone = false
     // A stream that breaks gets one more go (the network, or the decoder); then it says so. Each
@@ -293,7 +319,7 @@ export function Player() {
     loadHls().then(
       ({ default: Hls }) => {
         if (gone) return
-        hls = new Hls({ startPosition: startTime })
+        hls = new Hls({ startPosition: startTime, loader: homeLoader(Hls) })
         hls.on(Hls.Events.ERROR, (_event, data) => {
           if (!data.fatal) return
           const recovered = recoveredAt !== undefined
@@ -335,7 +361,10 @@ export function Player() {
 
   // What the viewer chooses holds for the show's next episodes, on every device.
   const show = item?.SeriesId ?? undefined
-  const remember = (change: Parameters<typeof saveTrackChoice>[1]) => show && saveTrackChoice(show, change).catch(quietly('remembering the tracks'))
+  const remember = (change: TrackChoice) => {
+    chosen.current = { id: itemId, tracks: { ...(chosen.current.id === itemId && chosen.current.tracks), ...change } }
+    return show && saveTrackChoice(show, change).catch(quietly('remembering the tracks'))
+  }
   const chooseSubtitle = (index: number) => {
     const before = subtitle
     setSubtitle(index)
@@ -382,7 +411,7 @@ export function Player() {
     // The address carries where it starts (#t=…); the versions' own addresses don't. hls.js plays
     // from a blob: address: the one the player handed over says which version it is.
     const onLoadStart = () => {
-      const address = el.currentSrc.startsWith('blob:') ? attachedSrc.current : el.currentSrc.split('#')[0]
+      const address = el.currentSrc.startsWith('blob:') ? attachedSrc.current : unrouted(el.currentSrc.split('#')[0] ?? '')
       const source = sources.current.get(address ?? '') ?? first
       report.use(source)
       setPlaying(source)
@@ -446,7 +475,7 @@ export function Player() {
         if (e.name === 'AbortError') el.addEventListener('canplay', start, { once: true })
         else setReady(true)
       })
-    start()
+    if (!prepared.paused) start()
 
     // The rest of the menus, once the picture is on its way: their questions don't hold it up.
     const askAll = () => {
@@ -454,7 +483,7 @@ export function Player() {
       clearTimeout(askLater)
       setup
         .allVersions()
-        .then((versions) => !gone && setAllVersions({ id: itemId, versions }))
+        .then((versions) => !gone && setAllVersions({ setup, versions }))
         .catch(() => undefined)
     }
     el.addEventListener('canplay', askAll)
@@ -566,9 +595,10 @@ export function Player() {
   useMediaSession(video, prepared?.id, item, poster, next ? () => advance(false) : undefined)
 
   const shown = prepared?.setup
-  const offered = (here ? here.versions : allVersions && allVersions.id === prepared?.id ? allVersions.versions : shown?.versions) ?? []
+  const offered = (here ? here.versions : allVersions && allVersions.setup === shown ? allVersions.versions : shown?.versions) ?? []
   useEffect(() => {
     sources.current = new Map(offered.map((v) => [v.src, v.source]))
+    offeredNow.current = offered
   })
   // Without hls.js or HLS of its own, the browser plays only the versions that are the file itself.
   const versions = hlsJs || nativeHls ? offered : offered.filter((v) => !v.source.isHls)
@@ -611,6 +641,18 @@ export function Player() {
       document.removeEventListener('visibilitychange', onVisibility)
     }
   }, [])
+
+  // Left home in the middle of a converted film: its pieces come from the public address by
+  // themselves (homeStream.ts), if this connection carries them.
+  useEffect(
+    () =>
+      useAtHome.subscribe((now, before) => {
+        const src = attachedSrc.current
+        if (before.place === 'home' && now.place !== 'home' && src && viaHlsJs(src)) void goesOn(src).catch(() => undefined)
+      }),
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- goesOn reads the latest by refs
+    [],
+  )
 
   // Another try after a failure: the title itself where it didn't load, else its setup. Only a new
   // setup brings a 'playing' that ends the spinner, so only that one starts it.

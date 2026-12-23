@@ -58,6 +58,7 @@ import { useLanguageList } from '../lib/languages'
 import { PAGE_FOOT, PAGE_TOP } from '../lib/page'
 import { endDevice, type SignedInDevice, signedInDevices } from '../lib/accounts'
 import { timeAgo } from '../lib/activity'
+import { lookForHome, useAtHome } from '../lib/atHome'
 import { asker, onAccounts, useSession } from '../lib/session'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { FINE_POINTER, useMediaQuery } from '../lib/useMediaQuery'
@@ -317,6 +318,8 @@ function PlaybackSettings() {
         <Switch aria-label={t.settings.serverHdr} checked={serverHdr} onCheckedChange={(checked) => setDevice({ serverHdr: checked })} />
       </Setting>
 
+      <AtHomeSetting />
+
       <p className="mt-8 max-w-xl text-sm text-muted-foreground">{t.settings.profileNote}</p>
       {error && (
         <p role="alert" className="mt-4 text-sm text-destructive">
@@ -324,6 +327,26 @@ function PlaybackSettings() {
         </p>
       )}
     </>
+  )
+}
+
+/** Whether films come over the home network just now; only where the server has an address there. */
+function AtHomeSetting() {
+  const t = useT()
+  const place = useAtHome((s) => s.place)
+  if (place === 'off') return null
+  return (
+    <Setting title={t.settings.atHome} description={t.settings.atHomeDescriptions[place]}>
+      {place === 'ask' ? (
+        <Button variant="secondary" onClick={() => void lookForHome({ press: true })}>
+          {t.settings.atHomeAllow}
+        </Button>
+      ) : (
+        <p role="status" className="text-15 text-foreground">
+          {t.settings.atHomePlaces[place]}
+        </p>
+      )}
+    </Setting>
   )
 }
 

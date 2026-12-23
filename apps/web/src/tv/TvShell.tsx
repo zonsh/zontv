@@ -25,7 +25,9 @@ export function TvRemote() {
       installRemote(() => {
         // The first page has nothing to go back to: in a TV app, Back asks whether to leave it (as
         // LG and Amazon ask); in a browser it stays there.
-        if (location.key === 'default' || location.pathname === '/') return inTvApp ? (askExit(), true) : false
+        // So does the sign-in page an app opens on: the router counts its entries, and that is still the first.
+        const first = inTvApp && (window.history.state as { idx?: number } | null)?.idx === 0
+        if (first || location.key === 'default' || location.pathname === '/') return inTvApp ? (askExit(), true) : false
         leavePage((delta) => navigate(delta))
         return true
       }),

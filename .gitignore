@@ -5,3 +5,5 @@ dist
 .playwright-mcp
 qa/
 .env
+apps/site/deploy
+.wrangler

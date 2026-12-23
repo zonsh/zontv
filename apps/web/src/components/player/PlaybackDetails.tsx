@@ -1,12 +1,14 @@
 import { useT } from '../../i18n'
 import { reencodesVideo } from '@zontv/core'
 import { reasonWord } from '../../lib/format'
+import { useAtHome } from '../../lib/atHome'
 import type { PlaybackSource } from '../../lib/playback'
 import { type PlayerSetup } from '../../lib/versions'
 
 /** For an admin: how this title reaches this device, from the file to the stream. */
 export function PlaybackDetails({ source, version }: { source: PlaybackSource; version?: PlayerSetup['versions'][number] }) {
   const t = useT()
+  const place = useAtHome((s) => s.place)
   const streams = source.mediaSource.MediaStreams ?? []
   const picture = streams.find((s) => s.Type === 'Video')
   const asked = new URL(source.url, location.href).searchParams.get('AudioStreamIndex')
@@ -26,7 +28,7 @@ export function PlaybackDetails({ source, version }: { source: PlaybackSource; v
         .filter(Boolean)
         .join(' · '),
     ],
-    [t.player.infoStream, [version?.quality, version?.qualityDetail].filter(Boolean).join(' · ')],
+    [t.player.infoStream, [version?.quality, version?.qualityDetail, place !== 'off' && t.settings.atHomePlaces[place]].filter(Boolean).join(' · ')],
   ]
   return (
     <div className="pointer-events-none flex size-full items-start justify-end p-6 pt-20">

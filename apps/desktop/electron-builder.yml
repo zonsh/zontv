@@ -42,6 +42,7 @@ nsis:
   buildUniversalInstaller: false
   artifactName: ZonTV-${version}-windows-${arch}-setup.${ext}
   shortcutName: ZonTV
+  include: installer.nsh
   # Settings and the sign-in stay for the next time.
   deleteAppDataOnUninstall: false
   # Parts of a download for an updater, which there isn't.

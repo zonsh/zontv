@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { readHome } from './homeSettings.ts'
 import { jellyfinKey, jellyfinSetting, setting } from './settings.ts'
 
 /** A setting that turns something on. */
@@ -40,6 +41,8 @@ export const config = {
   stateFile: process.env.ZONTV_STATE_FILE ?? join(homedir(), '.local/share/zontv/server-state.json'),
   /** The address the apps are at, as push's contact; without it, the one a browser subscribed at. */
   publicUrl: setting('ZONTV_PUBLIC_URL'),
+  /** This server's address on the home network (atHome.ts). Off unless set. */
+  home: readHome(setting),
   /** The preview clips (apps/previews). */
   previewsDir: process.env.ZONTV_PREVIEWS_DIR ?? join(homedir(), '.local/share/zontv/previews'),
   /** Who's in each title, from the same nightly job: for the search only. */

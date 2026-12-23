@@ -2,6 +2,7 @@ import type { BaseItemDto, MediaSourceInfo } from '@jellyfin/sdk/lib/generated-c
 import { PlayMethod } from '@jellyfin/sdk/lib/generated-client/models'
 import { getMediaInfoApi } from '@jellyfin/sdk/lib/utils/api/media-info-api'
 import { getSessionApi } from '@jellyfin/sdk/lib/utils/api/session-api'
+import { viaHome } from './atHome'
 import { maxStreamingBitrate } from './bandwidth'
 import { buildDeviceProfile } from './deviceProfile'
 import { jellyfin, getApi, userId } from './session'
@@ -66,7 +67,7 @@ interface Asked {
 
 async function playbackInfo(item: BaseItemDto, video: HTMLVideoElement, { maxBitrate, audio, directPlay, burnIn }: Asked) {
   const ask = async (mediaSourceId: string | undefined) => {
-    const { data } = await getMediaInfoApi(getApi()).getPostedPlaybackInfo({
+    const question = {
       itemId: idOf(item),
       playbackInfoDto: {
         UserId: userId(),
@@ -80,7 +81,8 @@ async function playbackInfo(item: BaseItemDto, video: HTMLVideoElement, { maxBit
         EnableDirectPlay: directPlay,
         AutoOpenLiveStream: true,
       },
-    })
+    }
+    const { data } = await viaHome((api) => getMediaInfoApi(api).getPostedPlaybackInfo(question))
     const source = data.MediaSources?.[0]
     if (!source?.Id || !data.PlaySessionId) throw new Error(data.ErrorCode ?? 'No playable media source')
     return { source, playSessionId: data.PlaySessionId }

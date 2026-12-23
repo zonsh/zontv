@@ -9,6 +9,7 @@
     "build": "vite build && node scripts/check.mjs",
     "build:preview": "SITE_PREVIEW=1 pnpm build",
     "preview": "vite preview",
+    "for-zon-sh": "rm -rf deploy && mkdir deploy && cp -R dist deploy/tv",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

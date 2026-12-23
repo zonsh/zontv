@@ -1,5 +1,6 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { createProxyServer } from 'http-proxy-3'
+import { homeAddressOf, listenAtHome, serveAtHome, serveHomeAddresses } from './atHome.ts'
 import { keepAccounts, serveAccount, serveSignIn, serveSignOut } from './accounts.ts'
 import { viewerOf } from './auth.ts'
 import { forgetTitles, keepCatalog } from './catalog.ts'
@@ -64,11 +65,20 @@ function hostAllowed(req: IncomingMessage): boolean {
 
 const assets = serveStatic(config.webDir)
 
-const server = createServer((req, res) => {
+const server = createServer(answer)
+
+function answer(req: IncomingMessage, res: ServerResponse): void {
+  // Under the name at home, films only (atHome.ts).
+  const home = homeAddressOf(req)
+  if (home) return serveAtHome(home, req, res, () => pass(req, res))
   if (!hostAllowed(req)) {
     res.statusCode = 403
     return void res.end('Blocked host')
   }
+  pass(req, res)
+}
+
+function pass(req: IncomingMessage, res: ServerResponse): void {
   if (forJellyfin(req)) {
     const on = () => (config.accounts ? void withAccounts(req, res) : toJellyfin(req, res, (req.url ?? '').split('?')[0] ?? ''))
     if (!config.pictures) return on()
@@ -82,7 +92,7 @@ const server = createServer((req, res) => {
     if (!res.headersSent) res.statusCode = 502
     res.end()
   })
-})
+}
 
 /** On to Jellyfin, as it came. */
 function toJellyfin(req: IncomingMessage, res: ServerResponse, path: string, swapped = false) {
@@ -151,6 +161,7 @@ function serveOwn(req: IncomingMessage, res: ServerResponse, path: string): void
   if (path === '/discover.json' && req.method === 'GET') return serveDiscover(req, res)
   if (path === '/zontv/home' && req.method === 'GET') return serveHome(req, res)
   if (path === '/zontv/search' && req.method === 'GET') return serveSearch(req, res)
+  if (path === '/zontv/at-home' && req.method === 'GET') return serveHomeAddresses(req, res)
   if (path === '/zontv/push/key' && req.method === 'GET') return servePushKey(req, res)
   if (path === '/zontv/push/status' && req.method === 'GET') return servePushStatus(req, res)
   if ((path === '/zontv/push/subscribe' || path === '/zontv/push/unsubscribe') && req.method === 'POST') return servePushChange(req, res, path.endsWith('/subscribe'))
@@ -175,7 +186,7 @@ function serveOwn(req: IncomingMessage, res: ServerResponse, path: string): void
 }
 
 server.on('upgrade', (req, socket, head) => {
-  if (!hostAllowed(req) || !forJellyfin(req)) return void socket.destroy()
+  if (homeAddressOf(req) || !hostAllowed(req) || !forJellyfin(req)) return void socket.destroy()
   if (!config.accounts) return proxy.ws(req, socket, head)
   // Jellyfin's socket, asked for with a profile key: with its Jellyfin key.
   swapForJellyfin(req).then(
@@ -198,6 +209,11 @@ server.listen(config.port, config.host, () => {
   console.log(`zontv server on http://${config.host}:${config.port}, Jellyfin at ${config.jellyfin}`)
 })
 
-const stop = () => server.close(() => process.exit(0))
+const atHome = listenAtHome(answer)
+
+const stop = () => {
+  atHome?.close()
+  server.close(() => process.exit(0))
+}
 process.on('SIGTERM', stop)
 process.on('SIGINT', stop)
